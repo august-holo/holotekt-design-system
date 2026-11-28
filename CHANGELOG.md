@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-11-28
+
 ### Added
 - A Patterns section on the site: `/patterns`, in the navigation after Components, says what a pattern is
   (a documented way of combining components for one job on a page, named for its role, not imported, made
