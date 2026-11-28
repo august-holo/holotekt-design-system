@@ -7,6 +7,19 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `CellField` and `Loader` take `color` (still) and `CellField` `activeColor` (moving): one of the system's
+  colour variables, or a list of two to four as a range spread from the top left to the bottom right. They set
+  the public custom properties `--ht-cell-field-color` and `--ht-cell-field-color-active`, which a site may
+  also set in CSS. Defaults unchanged. The four contrast pairs cover the default still colour only; the page
+  says so.
+
+### Changed
+- `CellField variant="frame"` holds its content: it pads its children by the band plus one empty cell
+  (`space/700`), and below `layout/breakpoint/md` the band is 1 cell then 2 with `space/600` padding. In
+  the frame the field is a whole number of cells in each direction and centred, so every side shows whole
+  cells whatever the box size (with CSS `round()`; elsewhere it fills the box as before). Fill is unchanged.
+
 ## [0.14.0] - 2026-11-28
 
 ### Added

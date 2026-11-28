@@ -52,7 +52,7 @@ export type Block =
   | { kind: "live"; example: LiveId; label: string; code: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -510,7 +510,7 @@ export const COMPONENT_PAGES = ["accent-bar", "button", "card", "cell-field", "d
 export type ComponentSlug = (typeof COMPONENT_PAGES)[number];
 
 type WhenRow = { when: string; use: Part[] };
-type ComponentDoc = { when: WhenRow[]; rules: string[]; examples: Extract<Block, { kind: "live" }>[] };
+type ComponentDoc = { when: WhenRow[]; rules: string[]; examples: Extract<Block, { kind: "live" }>[]; extra?: { title: string; blocks: Block[] }[] };
 const ref = (name: string): Part => ({ token: name });
 const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
   "accent-bar": {
@@ -648,11 +648,27 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "Decoration: the field is hidden from assistive technology. A loading state also needs words (see Loader) or a status message.",
       "The colour is a light tint of the accent. It is not a status colour and it is not elevation.",
       "Sparingly as texture: one or two fields in view, not every card.",
-      "The cells tile from the top left of the box, so a box whose width or height is not a multiple of 8px shows partial cells at its right and bottom edges. Size fields in multiples of space/200 where the edge shows.",
+      "The frame holds its content: it pads its children by the band plus one empty cell (6 cells, space/700), so they sit inside the band without measuring. Below layout/breakpoint/md the band is 1 cell then 2 and the padding 4 cells (space/600). Fill has no padding.",
+      "In the frame variant the field is a whole number of cells in each direction and centred, so every side shows whole cells whatever the box size (in browsers with CSS round(); elsewhere the field fills the box). In fill, the cells tile from the top left, so a box that is not a multiple of 8px shows partial cells at its right and bottom edges; size fill fields in multiples of space/200 where the edge shows.",
+    ],
+    extra: [
+      {
+        title: "Colours",
+        blocks: [
+          { kind: "p", text: "The still and moving colours are the public custom properties --ht-cell-field-color and --ht-cell-field-color-active, which a site sets in CSS or through the color and activeColor props. Each takes one colour or a list of two to four: a list is a range, spread across the field from the top left to the bottom right, and each cell takes the colour at its position. Values should be the system's colour variables; the consumer rules still forbid raw colour values in a site." },
+          { kind: "live", example: "cell-field-colours", label: "The default; one colour, status/working/subtle; and a range from status/working/subtle to status/done/subtle", code: `<CellField>…</CellField>\n<CellField color="var(--ht-color-status-working-subtle)">…</CellField>\n<CellField active activeColor={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} />` },
+          { kind: "list", items: [
+            "The four contrast pairs cover the default still colour only. With any other colour, text on a still field must reach 4.5:1 against the darkest colour in the range, and that is the site's job to check.",
+            "The default colour is not a status colour. A site may pass a status role's subtle colour when the field belongs to something with that status.",
+            "A plain colour eases between states; a range switches without easing.",
+          ] },
+        ],
+      },
     ],
     examples: [
       { kind: "live", example: "cell-field-states", label: "Still, with text on it, and active beside it", code: `<CellField>…text…</CellField>\n<CellField active />` },
-      { kind: "live", example: "cell-field-frame", label: "Frame: still with text in the clear centre, and active around a loading label", code: `<CellField variant="frame" active>\n  <span className="ht-ui-small">Loading figures</span>\n</CellField>` },
+      { kind: "live", example: "cell-field-frame", label: "Frame: still with text in the clear centre, and active around a loading label; the frame pads its own content", code: `<CellField variant="frame" active>\n  <span className="ht-ui-small">Loading figures</span>\n</CellField>` },
+      { kind: "live", example: "cell-field-frame-padding", label: "A frame box of 300 by 140, not a multiple of 8: whole cells on every side, the content inset by exactly the padding", code: `<CellField variant="frame" style={{ inlineSize: 300, blockSize: 140 }}>…</CellField>` },
       { kind: "live", example: "cell-field-sequence", label: "The sequence: active for about a second, then still as the text fades in (reload to see it again)", code: `const [arrived, setArrived] = useState(false);\n…\n<CellField active={!arrived}>\n  <div style={{ opacity: arrived ? 1 : 0 }}>…</div>\n</CellField>` },
       { kind: "live", example: "cell-field-texture", label: "As a quiet texture on a card, still", code: `<Card offset={false} style={{ position: "relative" }}>\n  <CellField as="div">…</CellField>\n</Card>` },
     ],
@@ -669,7 +685,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "No box and no track: only the live cells are drawn.",
       "With reduced motion the glider is still and the words carry it.",
     ],
-    examples: [{ kind: "live", example: "loader", label: "The default, and one that says what is loading", code: `<Loader />\n<Loader label="Loading figures" />` }],
+    examples: [{ kind: "live", example: "loader", label: "The default, one that says what is loading, and one in another colour", code: `<Loader />\n<Loader label="Loading figures" />\n<Loader color="var(--ht-color-status-working-fill)" />` }],
   },
   divider: {
     when: [
@@ -816,6 +832,7 @@ export function componentPage(slug: ComponentSlug): Page {
   page.blocks.push({ kind: "rows", columns: ["When you are…", "Use"], strongRule: true, cells: [{ basis: `calc(${READING} * 0.4)`, grow: 28 }, { basis: READING, grow: 72 }], rows: doc.when.map((r) => [{ text: r.when }, { parts: r.use }]) });
   page.blocks.push({ kind: "h2", text: "Live examples" }, { kind: "p", text: "The real component, on the default page background, in the site's current theme.", muted: true }, ...doc.examples);
   page.blocks.push({ kind: "h2", text: "Rules" }, { kind: "list", items: doc.rules });
+  for (const section of doc.extra ?? []) page.blocks.push({ kind: "h2", text: section.title, id: section.title.toLowerCase() }, ...section.blocks);
   page.blocks.push({ kind: "h2", text: "Props" }, { kind: "p", text: c.description }, ...propsTable(c));
   page.blocks.push({ kind: "h2", text: "Tokens it uses" }, { kind: "p", text: "Only existing tokens. If a component needs a value that is not a token, the token comes first. The build fails on a variable that is not a published token.", muted: true }, ...tokensUsed(data, c));
   page.blocks.push({ kind: "h2", text: "Import" }, ...importBlock([c.name, ...c.madeOf.filter((n) => doc.examples[0].code.includes(`<${n}`))], doc.examples[0].code));

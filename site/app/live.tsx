@@ -42,6 +42,7 @@ const columns = [
 ];
 
 const fieldBox = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", padding: "var(--ht-inset-lg)", flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" };
+const frameBox = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }; // the frame pads itself
 
 export const LIVE: Record<LiveId, () => ReactNode> = {
   "cell-field-states": () => (
@@ -50,10 +51,22 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
       <CellField active style={fieldBox} />
     </Cluster>
   ),
+  "cell-field-colours": () => (
+    <Cluster gap="lg">
+      <CellField style={fieldBox}><span className="ht-ui-body">Default</span></CellField>
+      <CellField color="var(--ht-color-status-working-subtle)" style={fieldBox}><span className="ht-ui-body">One colour</span></CellField>
+      <CellField active activeColor={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} style={fieldBox} />
+    </Cluster>
+  ),
+  "cell-field-frame-padding": () => (
+    <CellField variant="frame" style={{ inlineSize: "300px", blockSize: "140px" }}>
+      <span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Inside the band</span>
+    </CellField>
+  ),
   "cell-field-frame": () => (
     <Cluster gap="lg">
-      <CellField variant="frame" style={fieldBox}><span className="ht-ui-body">The centre is always clear.</span></CellField>
-      <CellField variant="frame" active style={fieldBox}><span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Loading figures</span></CellField>
+      <CellField variant="frame" style={frameBox}><span className="ht-ui-body">The centre is always clear.</span></CellField>
+      <CellField variant="frame" active style={frameBox}><span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Loading figures</span></CellField>
     </Cluster>
   ),
   "cell-field-sequence": () => (
@@ -73,6 +86,7 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
     <Cluster gap="lg">
       <Loader />
       <Loader label="Loading figures" />
+      <Loader color="var(--ht-color-status-working-fill)" />
     </Cluster>
   ),
   "icon-arrows": () => (

@@ -18,9 +18,9 @@ export const Still: Story = { args: { children: <span className="ht-ui-body">Tex
 /** Active: moving, in surface/cell-active. No text sits on it. */
 export const Active: Story = { args: { active: true } };
 /** Frame, still: the outer band shows the rule, the inner band only cells that die young, the centre is clear. */
-export const FrameStill: Story = { args: { variant: "frame", children: <span className="ht-ui-body">The centre is always clear.</span> } };
+export const FrameStill: Story = { args: { variant: "frame", style: { minBlockSize: box.minBlockSize }, children: <span className="ht-ui-body">The centre is always clear.</span> } };
 /** Frame, active: a living border around a loading label. */
-export const FrameActive: Story = { args: { variant: "frame", active: true, children: <span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Loading figures</span> } };
+export const FrameActive: Story = { args: { variant: "frame", active: true, style: { minBlockSize: box.minBlockSize }, children: <span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Loading figures</span> } };
 /** The sequence: active for about a second, then still as the text fades in. */
 export const ContentArrives: Story = {
   render: () => (
@@ -39,5 +39,11 @@ export const ContentArrivesInAFrame: Story = {
 };
 /** The glider pattern, which the Loader uses: a five by five tile at space/100 cells, in the parent's colour. */
 export const Glider: Story = { args: { pattern: "glider", active: true, style: { inlineSize: "calc(var(--ht-space-100) * 5)", blockSize: "calc(var(--ht-space-100) * 5)", "--ht-cell-field-color": "var(--ht-color-accent-default)" } as React.CSSProperties } };
-/** A box that is not a multiple of the cell: partial cells show at the right and bottom edges. */
-export const OddSize: Story = { args: { active: true, style: { inlineSize: "300px", blockSize: "100px" } } };
+/** One colour: a status role's subtle colour, for a field that belongs to something with that status. */
+export const OneColour: Story = { args: { color: "var(--ht-color-status-working-subtle)", children: <span className="ht-ui-body">A field in status/working/subtle.</span> } };
+/** A range: spread from the top left to the bottom right, each cell taking the colour at its position. */
+export const Range: Story = { args: { active: true, activeColor: ["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"] } };
+/** A fill box that is not a multiple of the cell: partial cells show at the right and bottom edges (fill keeps the full box). */
+export const OddSizeFill: Story = { args: { active: true, style: { inlineSize: "300px", blockSize: "100px" } } };
+/** A frame box that is not a multiple of the cell: the layer is a whole number of cells and centred, so every side shows whole cells, and the padding holds the text. */
+export const OddSizeFrame: Story = { args: { variant: "frame", active: true, style: { inlineSize: "300px", blockSize: "140px", padding: undefined, minBlockSize: undefined }, children: <span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Inside the band</span> } };

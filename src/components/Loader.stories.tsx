@@ -13,3 +13,5 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 /** Say what is loading when you can. */
 export const Named: Story = { args: { label: "Loading figures" } };
+/** In another colour: the glider takes a colour variable or a range. */
+export const Colour: Story = { args: { color: "var(--ht-color-status-working-fill)", label: "Loading figures" } };

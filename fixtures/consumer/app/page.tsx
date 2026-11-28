@@ -44,6 +44,12 @@ export default function Page() {
         </CellField>
         <CellField variant="frame" active className="fixture-field-frame" style={{ inlineSize: "256px", blockSize: "128px" }} />
         <CellField active className="fixture-field-odd" style={{ inlineSize: "300px", blockSize: "100px" }} />
+        <CellField variant="frame" className="fixture-field-odd-frame" style={{ inlineSize: "300px", blockSize: "140px" }}>
+          <span className="fixture-frame-text">Inside the band</span>
+        </CellField>
+        <CellField className="fixture-field-colour" color="var(--ht-color-status-working-subtle)" style={{ inlineSize: "256px", blockSize: "64px" }} />
+        <CellField className="fixture-field-range" color={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} style={{ inlineSize: "256px", blockSize: "128px" }} />
+        <Loader className="fixture-loader-colour" color="var(--ht-color-status-working-fill)" />
         <Loader className="fixture-loader" />
         <Grid className="fixture-grid">
           <Grid.Item span={8}>

@@ -89,6 +89,9 @@
      stepped by the generated keyframes (cells.css). Still: paused on the current frame, colour eases to
      surface/cell. Active: running, surface/cell-active. The settle duration is the second of the two
      non-token durations in this file, until there is a motion foundation. */
+  /* Colours: --ht-cell-field-color (still) and --ht-cell-field-color-active (moving) are public. A site sets
+     them in CSS or through the color and activeColor props; a list of colours becomes a gradient from the top
+     left to the bottom right, and each cell takes the colour at its position. */
   .ht-cell-field {
     --_ht-settle-duration: 400ms;
     --_ht-fill: var(--ht-cell-field-color, var(--ht-color-surface-cell));
@@ -96,7 +99,32 @@
     isolation: isolate;
   }
   .ht-cell-field[data-active] {
-    --_ht-fill: var(--ht-cell-field-color, var(--ht-color-surface-cell-active));
+    --_ht-fill: var(--ht-cell-field-color-active, var(--ht-color-surface-cell-active));
+  }
+  /* The frame holds its content: padding of the band plus one empty cell (6 cells, space/700), so children sit
+     inside the band without measuring. Below layout/breakpoint/md the band is 1 cell then 2 and the padding 4
+     cells (space/600). Fill has no padding. */
+  .ht-cell-field--frame {
+    padding: var(--ht-space-700);
+  }
+  @media (max-width: 640px) {
+    .ht-cell-field--frame {
+      padding: var(--ht-space-600);
+    }
+    .ht-cell-field--frame .ht-cell-field__layer {
+      --_ht-band-outer: var(--ht-space-200);
+      --_ht-band-inner: var(--ht-space-500);
+    }
+  }
+  /* Whole cells on every side of a frame: the layer is a whole number of cells in each direction and centred, so
+     no cell is cut at the right or bottom edge. Needs CSS round(); where it is missing the layer fills the box
+     as before. Fill keeps the full box. */
+  @supports (inline-size: round(down, 100%, 8px)) {
+    .ht-cell-field--frame .ht-cell-field__layer {
+      inline-size: round(down, 100%, var(--_ht-cell));
+      block-size: round(down, 100%, var(--_ht-cell));
+      margin: auto; /* centred by auto margins, not a transform, so the edges stay on whole pixels */
+    }
   }
   .ht-cell-field__layer {
     position: absolute;
@@ -111,7 +139,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background-color: var(--_ht-fill);
+    background: var(--_ht-fill); /* a colour, or a gradient when the colour is a range */
     transition: background-color var(--_ht-settle-duration) ease-out;
     mask-image: var(--_ht-strip);
     mask-mode: luminance;
@@ -153,6 +181,7 @@
   /* One glider on a five by five field in the accent, the label beneath. No box, no track. */
   .ht-loader {
     --ht-cell-field-color: var(--ht-color-accent-default);
+    --ht-cell-field-color-active: var(--ht-color-accent-default);
     display: inline-flex;
     flex-direction: column;
     align-items: center;

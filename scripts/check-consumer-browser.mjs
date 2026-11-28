@@ -154,7 +154,7 @@ const fieldInfo = await page.evaluate(() => {
     pageBg: cs(document.documentElement).backgroundColor,
     cell: probe("var(--ht-color-surface-cell)"), cellActive: probe("var(--ht-color-surface-cell-active)"), accent: probe("var(--ht-color-accent-default)"),
     stillFill: cs(layer(".fixture-field-still"), "::before").backgroundColor, activeFill: cs(layer(".fixture-field-active"), "::before").backgroundColor,
-    activeAnims: anims(active), stillAnims: anims(still), frameAnims: anims(frame), loaderAnims: anims(loader),
+    stillAnims: anims(still),
     layerVisibility: cs(layer(".fixture-field-still")).contentVisibility,
     textAbove: (() => { const r = text.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 2, r.top + 2); return top === text || text.contains(top); })(),
     loaderRole: loader.getAttribute("role"), layerHidden: layer(".fixture-field-active").getAttribute("aria-hidden"),
@@ -166,6 +166,12 @@ if (!fieldInfo.layoutSame) problems.push("content-visibility on the field layer 
 // The page's dotted grid sits behind the fields and its dots are orange/200, the same as surface/cell-active in
 // light mode, so the grid is turned off for the pixel reads: only the field and the plain page colour remain.
 await page.evaluate(() => { document.documentElement.style.backgroundImage = "none"; });
+// content-visibility: auto skips off-screen layers (their animations do not run), so each field is scrolled into
+// view and given two frames before its animations are read.
+const animsOf = async (sel) => { await page.$eval(sel, (el) => el.scrollIntoView({ block: "center" })); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); return page.$eval(sel, (el) => el.getAnimations({ subtree: true }).map((a) => a.playState)); };
+fieldInfo.activeAnims = (await animsOf(".fixture-field-active")).map((state) => ({ state }));
+fieldInfo.frameAnims = (await animsOf(".fixture-field-frame")).map((state) => ({ state }));
+fieldInfo.loaderAnims = (await animsOf(".fixture-loader")).map((state) => ({ state }));
 const stillPx = await pixelsOf(".fixture-field-active");
 const framePx = await pixelsOf(".fixture-field-frame");
 const loaderPx = await pixelsOf(".fixture-loader .ht-cell-field");
@@ -185,6 +191,38 @@ if (!fieldInfo.frameAnims.some((a) => a.state === "running") || !fieldInfo.loade
 if (fieldInfo.layerVisibility !== "auto") problems.push(`the field layer's content-visibility is ${fieldInfo.layerVisibility}, expected auto`);
 if (!fieldInfo.textAbove) problems.push("the text on a still field is not above the field");
 if (fieldInfo.loaderRole !== "status" || fieldInfo.layerHidden !== "true") problems.push("the Loader is not a status or the field layer is not aria-hidden");
+// The frame holds its content and shows whole cells: at phone width the padding is space/600 (32px) and the
+// band 1 then 2 cells; the layer is a whole number of cells and centred; the children's box is inset by the
+// padding exactly. Colours: a custom colour paints its cells; a range paints several colours.
+const frameMeasure = async () => page.evaluate(() => {
+  const cs = getComputedStyle; const r = (el) => el.getBoundingClientRect();
+  const f = document.querySelector(".fixture-field-odd-frame"), layer = f.querySelector(".ht-cell-field__layer"), text = f.querySelector(".fixture-frame-text");
+  f.scrollIntoView({ block: "center" });
+  const fr = r(f), lr = r(layer), tr = r(text);
+  const px = (v) => { const p = document.createElement("div"); p.style.width = v; document.body.append(p); const w = getComputedStyle(p).width; p.remove(); return w; };
+  return { padding: cs(f).paddingLeft, textInset: [tr.left - fr.left, tr.top - fr.top], layerSize: [lr.width, lr.height], layerOffset: [lr.left - fr.left, lr.top - fr.top], boxSize: [fr.width, fr.height], bandOuter: px(cs(layer).getPropertyValue("--_ht-band-outer").trim()), bandInner: px(cs(layer).getPropertyValue("--_ht-band-inner").trim()), rounds: CSS.supports("inline-size: round(down, 100%, 8px)") };
+});
+const fm = await frameMeasure();
+if (fm.padding !== "32px" || fm.textInset[0] !== 32 || fm.textInset[1] !== 32) problems.push(`frame at phone width: padding ${fm.padding}, text inset ${fm.textInset.join("x")}; expected 32px on both`);
+if (fm.bandOuter !== "8px" || fm.bandInner !== "24px") problems.push(`frame bands at phone width are ${fm.bandOuter}/${fm.bandInner}; expected 8px/24px (1 cell, then 2)`);
+if (fm.rounds) {
+  if (fm.layerSize[0] % 8 || fm.layerSize[1] % 8) problems.push(`frame layer is ${fm.layerSize.join("x")}; expected whole cells of 8px`);
+  if (Math.abs(fm.layerOffset[0] - (fm.boxSize[0] - fm.layerSize[0]) / 2) > 0.5 || Math.abs(fm.layerOffset[1] - (fm.boxSize[1] - fm.layerSize[1]) / 2) > 0.5) problems.push("frame layer is not centred in its box");
+  // by pixels: the outermost painted column and row of the frame fall on whole cells (a full 8px run at the layer's edge)
+  const fpx = await pixelsOf(".fixture-field-odd-frame");
+  const img = fpx.img, bg = rgb(fieldInfo.pageBg), px = (x, y) => { const i = (y * img.width + x) * 4; return `${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}`; };
+  let outside = 0; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) { if (px(x, y) === bg) continue; const inLayer = x >= Math.floor(fm.layerOffset[0]) - 1 && x < Math.ceil(fm.layerOffset[0] + fm.layerSize[0]) + 1 && y >= Math.floor(fm.layerOffset[1]) - 1 && y < Math.ceil(fm.layerOffset[1] + fm.layerSize[1]) + 1; if (!inLayer) outside++; }
+  if (outside) problems.push(`frame: ${outside} painted pixels outside the whole-cell layer`);
+} else problems.push("this Chromium does not support CSS round(); the whole-cell check could not run");
+const colourPx = await pixelsOf(".fixture-field-colour");
+const rangePx = await pixelsOf(".fixture-field-range");
+const loaderColourPx = await pixelsOf(".fixture-loader-colour .ht-cell-field");
+const working = await page.evaluate(() => { const p = document.createElement("span"); p.style.color = "var(--ht-color-status-working-subtle)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
+const workingFill = await page.evaluate(() => { const p = document.createElement("span"); p.style.color = "var(--ht-color-status-working-fill)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; });
+if (!has(colourPx, working)) problems.push(`a field with color=status/working/subtle paints no pixel in it (${working}); top colours ${colourPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
+const rangeColours = rangePx.colours.filter(([k]) => k !== rgb(fieldInfo.pageBg));
+if (rangeColours.length < 6) problems.push(`a field with a range paints ${rangeColours.length} cell colours; expected a gradient (6 or more)`);
+if (!has(loaderColourPx, workingFill)) problems.push(`a Loader with color=status/working/fill paints no pixel in it (${workingFill})`);
 // reduced motion: nothing runs
 await page.emulateMedia({ reducedMotion: "reduce" });
 const reduced = await page.evaluate(() => document.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith("ht-cell")).length);
@@ -199,6 +237,9 @@ const tablet = await page.evaluate(() => {
   const [eight] = md.children;
   return { mdHolds: !full(".fixture-grid") && r(eight).width < r(md).width, lgCollapsed: full(".fixture-grid-lg") };
 });
+const frameWide = await frameMeasure();
+if (frameWide.padding !== "48px" || frameWide.textInset[0] !== 48 || frameWide.textInset[1] !== 48) problems.push(`frame at 800px: padding ${frameWide.padding}, text inset ${frameWide.textInset.join("x")}; expected 48px on both`);
+if (frameWide.bandOuter !== "16px" || frameWide.bandInner !== "40px") problems.push(`frame bands at 800px are ${frameWide.bandOuter}/${frameWide.bandInner}; expected 16px/40px (2 cells, then 3)`);
 if (!tablet.mdHolds) problems.push("at 800px the default grid should keep its spans (collapse md), but its items are full width");
 if (!tablet.lgCollapsed) problems.push("at 800px a Grid with collapse=\"lg\" should be full width, but its items keep their spans");
 await page.setViewportSize({ width: 390, height: 844 });
@@ -217,4 +258,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set`);

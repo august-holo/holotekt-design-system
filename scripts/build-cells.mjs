@@ -143,7 +143,8 @@ const css = `/**
  */
 @layer components {
   .ht-cell-field__layer {
-    --_ht-tile: ${tilePx}px; /* ${FIELD.tile} cells of space/200 */
+    --_ht-cell: ${FIELD.cell}px; /* space/200 */
+    --_ht-tile: ${tilePx}px; /* ${FIELD.tile} cells */
     --_ht-band-outer: ${BAND.outer * FIELD.cell}px;
     --_ht-band-inner: ${(BAND.outer + BAND.inner) * FIELD.cell}px;
     --_ht-strip: url("./cells/field.png");
@@ -152,7 +153,8 @@ const css = `/**
     --_ht-animation: ht-cell-field ${(n / STEPS_PER_SECOND).toFixed(3)}s step-end infinite;
   }
   .ht-cell-field__layer[data-pattern="glider"] {
-    --_ht-tile: ${GLIDER.tile * GLIDER.cell}px; /* ${GLIDER.tile} cells of space/100 */
+    --_ht-cell: ${GLIDER.cell}px; /* space/100 */
+    --_ht-tile: ${GLIDER.tile * GLIDER.cell}px; /* ${GLIDER.tile} cells */
     --_ht-strip: url("./cells/glider.png");
     --_ht-sheet: ${GLIDER.frames * GLIDER.tile * GLIDER.cell}px ${GLIDER.tile * GLIDER.cell}px;
     --_ht-start: 0 0;
