@@ -50,9 +50,11 @@ export type Block =
   | { kind: "pager"; prev?: { text: string; href: string }; next?: { text: string; href: string } }
   /** A real component rendered by app/live.tsx; the code is what a consumer writes for it. */
   | { kind: "live"; example: LiveId; label: string; code: string }
+  /** A pattern example on a full-width strip of the page background, centred, with wide margins. */
+  | { kind: "strip"; example: LiveId; label: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["page-opener-band", "page-opener-frame", "page-opener-edge", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -61,7 +63,7 @@ export interface Page {
   description: string;
   blocks: Block[];
   /** "foundation": eyebrow above the title, no lede. "component": eyebrow and lede. "bare": title only. Default: title and lede. */
-  template?: "foundation" | "component" | "bare" | "plain";
+  template?: "foundation" | "component" | "pattern" | "bare" | "plain";
   /** For component pages: the atomic level, shown in the eyebrow and in llms.txt. */
   level?: Level;
 }
@@ -572,7 +574,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       { kind: "live", example: "card-offset-on", label: "Offset on, the default: border/strong and the hard orange offset", code: `<Card>\n  <span className="ht-ui-label">Label</span>\n  <span className="ht-voice-human">A note in a person’s own words sits here.</span>\n</Card>` },
       { kind: "live", example: "card-offset-off", label: "Offset off: a plain raised surface, no border, depth by tone alone", code: `<Card offset={false}>…</Card>` },
       { kind: "live", example: "alignment-guide", label: "Under a heading, with a guide line on the content edge: the offset stays inside the card's box, and the list's first thumbnail lines up with the heading", code: `<h2>Selected work</h2>\n<Card>…</Card>\n<ThumbnailList>…</ThumbnailList>` },
-      { kind: "live", example: "card-layouts", label: "A card holding a Grid of three Stacks: the card is a container, the helpers place what is inside", code: `<Card offset={false}>\n  <Grid>\n    {columns.map((c) => (\n      <Grid.Item key={c.title} span={4}>\n        <Stack gap="sm">\n          <span className="ht-ui-label">{c.title}</span>\n          <span className="ht-ui-body">{c.text}</span>\n        </Stack>\n      </Grid.Item>\n    ))}\n  </Grid>\n</Card>` },
+      { kind: "live", example: "card-layouts", label: "A card holding a Grid of three Stacks: the card is a container, the helpers place what is inside. This composition is the pattern A card holding a layout, at /patterns/card-holding-a-layout", code: `<Card offset={false}>\n  <Grid>\n    {columns.map((c) => (\n      <Grid.Item key={c.title} span={4}>\n        <Stack gap="sm">\n          <span className="ht-ui-label">{c.title}</span>\n          <span className="ht-ui-body">{c.text}</span>\n        </Stack>\n      </Grid.Item>\n    ))}\n  </Grid>\n</Card>` },
     ],
   },
   icon: {
@@ -672,7 +674,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       { kind: "live", example: "cell-field-frame", label: "Frame: still with text in the clear centre, and active around a loading label; the frame pads its own content", code: `<CellField variant="frame" active>\n  <span className="ht-ui-small">Loading figures</span>\n</CellField>` },
       { kind: "live", example: "cell-field-edges", label: "Edge: end (the default) and start, active; the text sits in the clear two thirds. Narrow the window and both become a band above the content", code: `<CellField variant="edge" active>…</CellField>\n<CellField variant="edge" edge="start">…</CellField>` },
       { kind: "live", example: "cell-field-frame-padding", label: "A frame box of 300 by 140, not a multiple of 8: whole cells on every side, the content inset by exactly the padding", code: `<CellField variant="frame" style={{ inlineSize: 300, blockSize: 140 }}>…</CellField>` },
-      { kind: "live", example: "cell-field-sequence", label: "The sequence: active for about a second, then still as the text fades in (reload to see it again)", code: `const [arrived, setArrived] = useState(false);\n…\n<CellField active={!arrived}>\n  <div style={{ opacity: arrived ? 1 : 0 }}>…</div>\n</CellField>` },
+      { kind: "live", example: "cell-field-sequence", label: "The sequence: active for about a second, then still as the text fades in (reload to see it again). This composition is the pattern Content arriving, at /patterns/content-arriving", code: `const [arrived, setArrived] = useState(false);\n…\n<CellField active={!arrived}>\n  <div style={{ opacity: arrived ? 1 : 0 }}>…</div>\n</CellField>` },
       { kind: "live", example: "cell-field-texture", label: "As a quiet texture on a card, still", code: `<Card offset={false} style={{ position: "relative" }}>\n  <CellField as="div">…</CellField>\n</Card>` },
     ],
   },
@@ -934,6 +936,148 @@ export function layoutPage(): Page {
   return page;
 }
 
+// --- patterns (guidance, not code in the package) -------------------------------------------------
+
+export const PATTERNS = ["page-opener", "content-arriving", "card-holding-a-layout"] as const;
+export type PatternSlug = (typeof PATTERNS)[number];
+
+type PatternLayout = { name: string; when: string; example: LiveId };
+type Pattern = { title: string; role: string; layouts: PatternLayout[]; behaviour: string[]; rules: string[]; parts: Part[]; snippet: string; from?: { text: string; href: string } };
+
+const PATTERN_INFO: Record<PatternSlug, Pattern> = {
+  "page-opener": {
+    title: "Page opener",
+    role: "The strong introduction at the top of a landing page. Who this is and what they do, in one view.",
+    layouts: [
+      { name: "Band", when: "A strip of field across the top, text beneath. Pick it when the intro is long, or for the safest option.", example: "page-opener-band" },
+      { name: "Frame", when: "The content inside a frame of cells. Pick it when the intro is short.", example: "page-opener-frame" },
+      { name: "Edge", when: "The field grows in from one side and thins out before the text. The most expressive. On phones it becomes the band by itself.", example: "page-opener-edge" },
+    ],
+    behaviour: [
+      "The field is active for about one second after the page loads, then still. With reduced motion it is still from the start.",
+      "The one-second timing is a few lines in the product (in the snippet). Nothing is added to the package for it.",
+    ],
+    rules: [
+      "One per page. It opens the page.",
+      "Text never sits on moving cells.",
+      "The heading is the page's only h1.",
+      "The card has no offset. The field is the decoration.",
+      "Introducing a section further down the page is a Section, not this.",
+    ],
+    parts: [{ text: "Card", href: "/components/card" }, { text: " (offset off) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, frame or edge) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · heading/display · the intro paragraph in reading/lede at layout/width/reading" }],
+    snippet: `"use client";
+import { useEffect, useState } from "react";
+import { Card, CellField, Stack } from "holotekt-design-system/components";
+
+export function PageOpener() {
+  // Active for about a second after the page loads, then still; still from the start with reduced motion.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const t = setTimeout(() => setSettled(true), reduced ? 0 : 1000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <Card offset={false}>
+      <CellField variant="edge" active={!settled}>   {/* or variant="frame"; for the band, a fill CellField 16 cells tall above the text */}
+        <div style={{ padding: "var(--ht-inset-lg)" }}>
+          <Stack gap="md">
+            <span className="ht-ui-label">Product design // Systemic design</span>
+            <h1 className="ht-heading-display">Products built to take hold, and keep growing.</h1>
+            <p className="ht-reading-lede" style={{ maxInlineSize: "var(--ht-layout-width-reading)" }}>…</p>
+          </Stack>
+        </div>
+      </CellField>
+    </Card>
+  );
+}`,
+  },
+  "content-arriving": {
+    title: "Content arriving",
+    role: "A loading area settling as its content appears: the field is active while the content loads, then goes still as the text fades in.",
+    layouts: [{ name: "Fill", when: "The area the content will take, active, then still with the content on it. Use the frame variant when the content must never sit under cells while loading.", example: "cell-field-sequence" }],
+    behaviour: ["The field is active until the content arrives, then still; the content fades in over the still field. With reduced motion the field never moves."],
+    rules: ["Text never sits on moving cells.", "A loading state also needs words or a status message; the field alone is decoration.", "Say what arrived if it matters: the content, not a spinner, is the signal."],
+    parts: [{ text: "Cell field", href: "/components/cell-field" }, { text: " (fill or frame), the content's own components" }],
+    snippet: `const [arrived, setArrived] = useState(false);
+// … setArrived(true) when the content is ready
+<CellField active={!arrived}>
+  <div style={{ opacity: arrived ? 1 : 0, transition: "opacity 400ms ease-out" }} aria-hidden={!arrived}>
+    {content}
+  </div>
+</CellField>`,
+    from: { text: "Shown first on the Cell field page", href: "/components/cell-field" },
+  },
+  "card-holding-a-layout": {
+    title: "A card holding a layout",
+    role: "Grouped facts side by side on one surface: a card is a container, and the layout helpers place what is inside.",
+    layouts: [{ name: "Three columns", when: "A Grid of three Stacks inside a Card, each a label over a line. Pick it for a few facts that belong together and read across.", example: "card-layouts" }],
+    behaviour: ["On phones the grid collapses and the columns stack, in reading order."],
+    rules: ["The card has no offset unless the group is the page's one flourish.", "Prose inside a card stays at the reading width.", "Space comes from the helpers' gaps, never from margins on the children."],
+    parts: [{ text: "Card", href: "/components/card" }, { text: " · " }, { text: "Grid", href: "/components/layout#grid" }, { text: " · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · ui/body" }],
+    snippet: `<Card offset={false}>
+  <Grid>
+    {facts.map((f) => (
+      <Grid.Item key={f.title} span={4}>
+        <Stack gap="sm">
+          <span className="ht-ui-label">{f.title}</span>
+          <span className="ht-ui-body">{f.text}</span>
+        </Stack>
+      </Grid.Item>
+    ))}
+  </Grid>
+</Card>`,
+    from: { text: "Shown first on the Card page", href: "/components/card" },
+  },
+};
+export const patternTitle = (slug: PatternSlug) => PATTERN_INFO[slug].title;
+
+export function patternPage(slug: PatternSlug): Page {
+  const p = PATTERN_INFO[slug];
+  const i = PATTERNS.indexOf(slug);
+  const prev = i > 0 ? PATTERNS[i - 1] : undefined;
+  const next = i < PATTERNS.length - 1 ? PATTERNS[i + 1] : undefined;
+  const page: Page = { route: `/patterns/${slug}`, title: p.title, description: p.role, template: "pattern", blocks: [] };
+  page.blocks.push({ kind: "rows", headless: true, columns: ["What", "Value"], cells: [{ basis: LABEL, grow: 0 }, { basis: READING, grow: 1 }], rows: [
+    [{ text: "Kind" }, { parts: [{ text: "Pattern", href: "/patterns" }, { text: ": guidance, not code in the package. Built by each product from the snippet below." }] }],
+    [{ text: "Role" }, { text: p.role }],
+    [{ text: "Made of" }, { parts: p.parts }],
+  ] });
+  page.blocks.push({ kind: "h2", text: "Layouts and when to pick each" });
+  for (const l of p.layouts) {
+    page.blocks.push({ kind: "h3", text: l.name }, { kind: "p", text: l.when }, { kind: "strip", example: l.example, label: `${p.title}, ${l.name.toLowerCase()}: as it would sit on a real page` });
+  }
+  page.blocks.push({ kind: "h2", text: "Behaviour" }, { kind: "list", items: p.behaviour });
+  page.blocks.push({ kind: "h2", text: "Rules" }, { kind: "list", items: p.rules });
+  page.blocks.push({ kind: "h2", text: "Parts it uses" }, { kind: "p", text: "Only released components and text styles." }, { kind: "rows", headless: true, columns: ["Parts"], cells: [{ basis: READING, grow: 1 }], rows: [[{ parts: p.parts }]] });
+  page.blocks.push({ kind: "h2", text: "Snippet" }, { kind: "p", text: "Copy this into the product; nothing is imported for the pattern itself beyond the components it names.", muted: true }, { kind: "md", markdown: ["```tsx", p.snippet, "```"].join("\n") });
+  if (p.from) page.blocks.push({ kind: "links", items: [{ text: `${p.from.text} →`, href: p.from.href }] });
+  page.blocks.push({ kind: "pager", prev: prev && { text: patternTitle(prev), href: `/patterns/${prev}` }, next: next && { text: patternTitle(next), href: `/patterns/${next}` } });
+  return page;
+}
+
+export function patternsIndexPage(): Page {
+  return {
+    route: "/patterns",
+    title: "Patterns",
+    description: "Repeatable compositions of components that solve a page-level job. A pattern is guidance: the system describes it, each product writes the code.",
+    template: "bare",
+    blocks: [
+      { kind: "h2", text: "How patterns work" },
+      { kind: "rows", headless: true, columns: ["Term", "Meaning"], cells: [{ basis: LABEL, grow: 0 }, { basis: READING, grow: 1 }], rows: [
+        [{ text: "Pattern" }, { text: "A documented way of combining components to do one job on a page. The system owns the guidance; each product writes the code." }],
+        [{ text: "Named for its role" }, { text: "As colour roles are: for the job it does (Page opener), not for how it looks." }],
+        [{ text: "Not imported" }, { text: "Each pattern page has live examples built on this site from the package's own components, and a snippet to copy. Nothing is added to the package exports." }],
+        [{ text: "Made of what exists" }, { text: "Only released components and tokens. If a pattern needs something new, that goes to a component first." }],
+        [{ text: "Becomes a component when" }, { text: "Two products use it the same way." }],
+        [{ text: "Pattern or template" }, { text: "A pattern is one part of a page, described by the system. A template is a whole page layout, owned by a product. Templates and pages still belong to products." }],
+      ] },
+      { kind: "h2", text: "The patterns" },
+      { kind: "index", rows: PATTERNS.map((slug) => ({ title: PATTERN_INFO[slug].title, line: PATTERN_INFO[slug].role, href: `/patterns/${slug}` })) },
+    ],
+  };
+}
+
 // --- getting started ------------------------------------------------------------------------------
 
 /** Everything a consumer needs before the first import, generated from the package and token data. */
@@ -1133,7 +1277,7 @@ export const accessibilityPage = (): Page => ({
 });
 
 export function allPages(): Page[] {
-  return [homePage(), gettingStartedPage(), foundationsIndexPage(), ...FOUNDATIONS.map(foundationPage), componentsIndexPage(), ...COMPONENT_PAGES.map(componentPage), layoutPage(), decisionsPage(), ...decisions().map((d) => decisionPage(d.slug)!), changelogPage(), consumerRulesPage(), accessibilityPage()];
+  return [homePage(), gettingStartedPage(), foundationsIndexPage(), ...FOUNDATIONS.map(foundationPage), componentsIndexPage(), ...COMPONENT_PAGES.map(componentPage), layoutPage(), patternsIndexPage(), ...PATTERNS.map(patternPage), decisionsPage(), ...decisions().map((d) => decisionPage(d.slug)!), changelogPage(), consumerRulesPage(), accessibilityPage()];
 }
 
 export function markdownSegments(route: string): string[] {
@@ -1215,6 +1359,9 @@ function blockMarkdown(b: Block, out: string[]) {
     case "live":
       out.push(`*Example: ${b.label}.*`, "", "```tsx", b.code, "```", "");
       break;
+    case "strip":
+      out.push(`*Live example on the site: ${b.label}.*`, "");
+      break;
     case "md":
       // Site links in Markdown blocks become absolute, like every other link in a twin.
       out.push(b.markdown.replace(/\]\((\/[^)\s]*)\)/g, (_, href) => `](${abs(href)})`), "");
@@ -1245,10 +1392,14 @@ export function llmsTxt(): string {
     "",
     "## Components",
     ...pages.filter((p) => p.route.startsWith("/components")).map((p) => (p.level ? `- [${p.title}](${SITE_URL}${markdownPath(p.route)}): ${p.level.name}. ${p.description}` : line(p))),
+    "",
+    "## Patterns",
+    "Guidance, not package code: documented ways of combining components for one job on a page, each with a snippet to copy. Check here before composing a recurring part of a page.",
+    ...pages.filter((p) => p.route.startsWith("/patterns")).map(line),
     `- [Storybook](${SITE_URL}/storybook/): every component state in both themes, with accessibility checks. Its component manifest is at ${SITE_URL}/storybook/manifests/components.json.`,
     "",
     "## Docs",
-    ...pages.filter((p) => !p.route.startsWith("/foundations") && !p.route.startsWith("/components") && !p.route.startsWith("/decisions/")).map(line),
+    ...pages.filter((p) => !p.route.startsWith("/foundations") && !p.route.startsWith("/components") && !p.route.startsWith("/patterns") && !p.route.startsWith("/decisions/")).map(line),
     "",
     "## Decisions",
     ...pages.filter((p) => p.route.startsWith("/decisions/")).map(line),

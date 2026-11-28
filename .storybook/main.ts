@@ -10,7 +10,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 // with the site under /storybook/.
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
-  stories: ["../src/components/**/*.stories.tsx"],
+  stories: ["../src/components/**/*.stories.tsx", "../src/patterns/**/*.stories.tsx"],
   addons: ["@storybook/addon-docs", "@storybook/addon-a11y", "@storybook/addon-vitest", "storybook-addon-pseudo-states", "@storybook/addon-mcp"],
   // Writes manifests/components.json into the static build; addon-mcp serves it in dev.
   features: { componentsManifest: true },

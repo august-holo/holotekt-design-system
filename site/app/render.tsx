@@ -249,6 +249,17 @@ function BlockView({ block }: { block: Block }) {
       );
     case "pager":
       return <Pager previous={block.prev && { href: block.prev.href, title: block.prev.text }} next={block.next && { href: block.next.href, title: block.next.text }} aria-label="Previous and next page" />;
+    case "strip":
+      return (
+        <figure className={styles.strip}>
+          <div className={styles.stripInner}>
+            <Live id={block.example} />
+          </div>
+          <figcaption className={styles.stripCaption}>
+            <span className="ht-ui-small">{block.label}</span>
+          </figcaption>
+        </figure>
+      );
     case "live":
       return (
         <figure className={styles.figure}>
@@ -274,6 +285,7 @@ function BlockView({ block }: { block: Block }) {
 export function Render({ page }: { page: Page }) {
   const foundation = page.template === "foundation";
   const component = page.template === "component";
+  const pattern = page.template === "pattern";
   // Blocks are grouped into sections at each h2; the article is a Stack at the section gap, so no block
   // and no section needs a margin of its own.
   const lead: Block[] = [];
@@ -289,6 +301,7 @@ export function Render({ page }: { page: Page }) {
         <Stack as="header" gap="md">
           {foundation && <p className={`ht-ui-label ${styles.muted}`}>Foundations / {page.title}</p>}
           {component && <p className={`ht-ui-label ${styles.muted}`}>Components / {page.level?.name ?? page.title}</p>}
+          {pattern && <p className={`ht-ui-label ${styles.muted}`}>Patterns / Pattern</p>}
           <h1>{page.title}</h1>
           {!foundation && page.template !== "bare" && <p className={`ht-reading-lede ${styles.secondary} ${styles.lede}`}>{page.description}</p>}
         </Stack>

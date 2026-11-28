@@ -221,6 +221,25 @@
   .pageGridSample {
     width: 100%;
   }
+  /* A pattern example: a full-width strip of the page background (it breaks out of the page margin), the
+     example centred at four fifths of the page width with space/900 above and below, as on the Figma sheet. */
+  .strip {
+    margin: 0 calc(-1 * var(--ht-layout-page-margin));
+    padding: var(--ht-space-900) var(--ht-layout-page-margin);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ht-gap-md);
+  }
+  .stripInner {
+    inline-size: 100%;
+    max-inline-size: calc(var(--ht-layout-width-page) * 0.8);
+  }
+  .stripCaption {
+    inline-size: 100%;
+    max-inline-size: calc(var(--ht-layout-width-page) * 0.8);
+    color: var(--ht-color-text-muted);
+  }
   /* A live component example: the component on the page itself, at its own size. */
   /* Code blocks in prose (the import examples) scroll sideways on phones instead of widening the page. */
   .prose pre {

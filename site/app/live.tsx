@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import type { LiveId } from "@/lib/pages";
 import { AccentBar, Button, Card, CellField, Cluster, Container, Divider, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
-import { CellFieldSequence } from "./cell-field-sequence";
+import { CellFieldSequence, PageOpener } from "./cell-field-sequence";
 import { Box } from "../../src/components/stories/box";
 import { SAMPLE_IMAGES, SAMPLE_ROWS } from "../../src/components/stories/samples";
 
@@ -45,6 +45,9 @@ const fieldBox = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", padding: "va
 const frameBox = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }; // the frame pads itself
 
 export const LIVE: Record<LiveId, () => ReactNode> = {
+  "page-opener-band": () => <PageOpener layout="band" headingAs="p" />,
+  "page-opener-frame": () => <PageOpener layout="frame" headingAs="p" />,
+  "page-opener-edge": () => <PageOpener layout="edge" headingAs="p" />,
   "cell-field-states": () => (
     <Cluster gap="lg">
       <CellField style={fieldBox}><span className="ht-ui-body">Text may sit on a still field.</span></CellField>

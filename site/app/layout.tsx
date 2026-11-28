@@ -24,6 +24,7 @@ addEventListener("DOMContentLoaded",function(){var d=location.hash&&document.que
 const NAV = [
   { text: "Foundations", href: "/foundations" },
   { text: "Components", href: "/components" },
+  { text: "Patterns", href: "/patterns" },
   { text: "Changelog", href: "/changelog" },
   { text: "GitHub", href: REPO_URL },
 ];

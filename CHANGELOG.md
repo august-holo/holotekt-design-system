@@ -7,6 +7,20 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- A Patterns section on the site: `/patterns`, in the navigation after Components, says what a pattern is
+  (a documented way of combining components for one job on a page, named for its role, not imported, made
+  only of released components, a component once two products use it the same way, and one part of a page
+  where a template is a whole page owned by a product). Each pattern page has the same parts: role, layouts
+  and when to pick each, behaviour, rules, parts it uses, snippet, with each layout as a live example on a
+  full-width strip of the page background.
+- The first pattern, Page opener: a Card with the offset off holding a label, the page's `h1` in
+  heading/display, an intro at the reading width and a Cell field, in three layouts (band, frame, edge),
+  active for about a second after load, then still. Two compositions the site already showed move in as
+  short pattern pages: Content arriving and A card holding a layout, with pointers left where they came
+  from. Markdown twins and `llms.txt` entries; the consumer rules say to check Patterns before composing a
+  recurring part of a page. The package exports are unchanged.
+
 ## [0.16.0] - 2026-11-28
 
 ### Added

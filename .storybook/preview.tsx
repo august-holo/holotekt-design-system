@@ -34,7 +34,7 @@ const preview: Preview = {
       },
     },
     docs: { codePanel: true },
-    options: { storySort: { order: ["Atoms", "Molecules", "Organisms"] } },
+    options: { storySort: { order: ["Atoms", "Molecules", "Organisms", "Layout", "Patterns"] } },
   },
   tags: ["autodocs"],
 };
