@@ -49,8 +49,7 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
   "page-opener-band": () => <PageOpener layout="band" headingAs="p" />,
   "page-opener-frame": () => <PageOpener layout="frame" headingAs="p" />,
   "page-opener-edge": () => <PageOpener layout="edge" headingAs="p" />,
-  "page-header-summary": () => <PageHeader layout="summary" headingAs="p" />,
-  "page-header-field": () => <PageHeader layout="field" headingAs="p" />,
+  "page-header-rule": () => <PageHeader layout="rule" headingAs="p" />,
   "page-header-title": () => <PageHeader layout="title" headingAs="p" />,
   "cell-field-states": () => (
     <Cluster gap="lg">

@@ -6,15 +6,13 @@ import { PageHeader } from "./PageHeader";
 const meta = {
   title: "Patterns/Page header",
   component: PageHeader,
-  parameters: { layout: "fullscreen", docs: { description: { component: "The quieter introduction at the top of an inner page. Guidance, not a package export: https://designsystem.holotekt.com/patterns/page-header" } } },
+  parameters: { layout: "fullscreen", docs: { description: { component: "The quieter introduction at the top of an inner page: a back link, the title, and the field as a rule. Guidance, not a package export: https://designsystem.holotekt.com/patterns/page-header" } } },
   decorators: [(Story) => <div style={{ padding: "var(--ht-space-900) var(--ht-layout-page-margin)" }}><Story /></div>],
 } satisfies Meta<typeof PageHeader>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** With the field and the summary card: the page has facts worth stating up front. */
-export const WithSummary: Story = { args: { layout: "summary" } };
-/** With the field only: an inner page with nothing to state before reading. */
-export const FieldOnly: Story = { args: { layout: "field" } };
+/** The pattern: back link, title, and the field as a rule across the full width, with the hairline beneath. */
+export const Rule: Story = { args: { layout: "rule" } };
 /** Title only: a utility page, where the field is left off. */
 export const TitleOnly: Story = { args: { layout: "title" } };

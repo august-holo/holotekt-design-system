@@ -7,6 +7,14 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Changed
+- **The Page header pattern changed shape.** It is now three things: a back link (Nav link, arrow before),
+  the title in heading/1, and the rule: a still Cell field 4 cells tall across the full width of the page
+  container with a hairline Divider beneath, three equal steps of space/600 apart (the first measured from
+  the title's baseline). It ends at the rule. The summary card, the facts, the Cluster and the "only offset
+  card" rule are gone from the page, the examples and the snippet: what follows the rule is the page's own
+  content. Two live examples, the pattern and title only. Docs only; the package is unchanged.
+
 ## [0.18.1] - 2026-11-28
 
 ### Added

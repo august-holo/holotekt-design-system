@@ -54,7 +54,7 @@ export type Block =
   | { kind: "strip"; example: LiveId; label: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-summary", "page-header-field", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -1000,55 +1000,47 @@ export function PageOpener() {
   },
   "page-header": {
     title: "Page header",
-    role: "The quieter introduction at the top of an inner page. It names the page and gives the few facts a reader needs before reading.",
+    role: "The quieter introduction at the top of an inner page: a way back, the page's name, and a rule of cells that ends the header.",
     when: [
       { when: "Opening a case study, an article or any inner page", use: [{ text: "Page header" }] },
-      { when: "The page has facts worth stating up front", use: [{ text: "Page header with the summary card" }] },
-      { when: "A utility page (contact, legal)", use: [{ text: "Page header, title only" }] },
+      { when: "The page has something to say before its content (an intro, facts, a summary)", use: [{ text: "Put it after the rule. That is the page's content, not part of this pattern." }] },
+      { when: "A utility page (contact, legal)", use: [{ text: "Page header, title only: no field" }] },
       { when: "Opening the landing page", use: [pattern("page-opener"), { text: ", not this" }] },
     ],
     layouts: [
-      { name: "With the field and the summary", when: "The heading, the band of cells and the summary card: the label, a note in the person's own words, and up to four facts as label and value. Pick it when the page has facts worth stating before the reading starts.", example: "page-header-summary" },
-      { name: "With the field only", when: "The heading and the band. Pick it for an inner page with nothing to state up front.", example: "page-header-field" },
-      { name: "Title only", when: "The heading alone. Pick it for a utility page, where the field is left off.", example: "page-header-title" },
+      { name: "The pattern", when: "Back link, title, and the field as a rule across the full width of the page container, with a hairline beneath. The pattern ends at the rule.", example: "page-header-rule" },
+      { name: "Title only", when: "The back link and the title alone. Pick it for a utility page, where the field is left off.", example: "page-header-title" },
     ],
     behaviour: [
-      "The field never moves. That, the smaller heading and the missing card around it are what make this quieter than the Page opener.",
-      "It sits straight on the page, with no card around it. The parts are gap/lg apart, and the band and the summary card are capped at the reading width.",
+      "The rule is a Cell field (fill, still, default tone) 4 cells tall across the full width of the page container, not the reading width, with a hairline Divider beneath it. It does a divider's job: it ends the header. It never moves.",
+      "Three equal steps of space/600 (32px): from the bottom of the title's letters to the top of the field; the field itself; from the bottom of the field to the hairline. The first is measured from the title's baseline, not its line box: in heading/1 about 0.23em of the line box sits below the baseline, so the title's margin is space/600 less that.",
+      "What follows the rule belongs to the page: an intro, facts, the first section. The pattern does not prescribe it. gap/lg separates it from the hairline.",
     ],
     rules: [
-      "One per page, at the top.",
-      "The summary card is the only card on the page that carries the offset.",
-      "The field is decoration, in the default tone, and is left off utility pages.",
-      "The heading is the page's only h1, in heading/1; heading/display belongs to the Page opener.",
-      "At most four facts, each a label over a value.",
+      "Order: a back link (Nav link, arrow before), the title, the rule. The pattern ends at the rule.",
+      "No card and no offset in the header.",
+      "The title is the page's only h1, in heading/1. heading/display belongs to the Page opener.",
+      "One per page, at the top. On utility pages use the title alone.",
     ],
-    parts: [{ text: "Cell field", href: "/components/cell-field" }, { text: " (fill, still) · " }, { text: "Card", href: "/components/card" }, { text: " (offset on) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · " }, { text: "Cluster", href: "/components/layout#cluster" }, { text: " · heading/1 · ui/label · voice/human · ui/body · layout/width/reading · gap/lg" }],
-    snippet: `import { Card, CellField, Cluster, Stack } from "holotekt-design-system/components";
+    parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, still, default tone) · " }, { text: "Divider", href: "/components/divider" }, { text: " (hairline) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · heading/1 · space/600 · gap/lg" }],
+    snippet: `import { CellField, Divider, NavLink, Stack } from "holotekt-design-system/components";
 
-const reading = { maxInlineSize: "var(--ht-layout-width-reading)" };
+// In heading/1, 0.23em of the line box sits below the baseline; the step to the field is measured from the baseline.
+const titleToField = "calc(var(--ht-space-600) - 0.23em)";
 
-export function PageHeader({ facts }: { facts: { label: string; value: string }[] }) {
+export function PageHeader() {
   return (
-    <Stack gap="lg">
-      <h1 className="ht-heading-1" style={reading}>Keeping a ferry fleet on time</h1>
-      <CellField style={{ ...reading, blockSize: "calc(var(--ht-space-200) * 16)" }} />   {/* leave it off on a utility page */}
-      <Card style={reading}>                                                             {/* only when there are facts to state */}
-        <Stack gap="md">
-          <span className="ht-ui-label">Case study</span>
-          <p className="ht-voice-human">Three months beside the operations team, then a year of watching the model earn their trust.</p>
-          <Cluster gap="lg">
-            {facts.slice(0, 4).map((f) => (
-              <Stack key={f.label} gap="sm">
-                <span className="ht-ui-label">{f.label}</span>
-                <span className="ht-ui-body">{f.value}</span>
-              </Stack>
-            ))}
-          </Cluster>
-        </Stack>
-      </Card>
-    </Stack>
+    <div>
+      <Stack gap="md">
+        <div><NavLink href="/" arrow="before">Home</NavLink></div>
+        <h1 className="ht-heading-1" style={{ margin: 0, marginBlockEnd: titleToField, maxInlineSize: "var(--ht-layout-width-reading)" }}>Designing end-to-end user flows</h1>
+      </Stack>
+      {/* the rule: leave the field and the hairline off on a utility page */}
+      <CellField style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
+      <Divider />
+    </div>
   );
+  // whatever the page needs first (an intro, facts, a summary) follows, gap/lg below the hairline
 }`,
   },
   "content-arriving": {
@@ -1076,7 +1068,7 @@ export function PageHeader({ facts }: { facts: { label: string; value: string }[
     role: "Grouped facts side by side on one surface: a card is a container, and the layout helpers place what is inside.",
     when: [
       { when: "A few facts belong together and read across", use: [{ text: "A card holding a layout" }] },
-      { when: "The facts introduce the page", use: [pattern("page-header"), { text: " with the summary card" }] },
+      { when: "The facts introduce the page", use: [{ text: "This, placed after the " }, pattern("page-header"), { text: "'s rule as the page's own content" }] },
     ],
     layouts: [{ name: "Three columns", when: "A Grid of three Stacks inside a Card, each a label over a line. Pick it for a few facts that belong together and read across.", example: "card-layouts" }],
     behaviour: ["On phones the grid collapses and the columns stack, in reading order."],
