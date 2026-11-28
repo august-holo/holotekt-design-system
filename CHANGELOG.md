@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-11-28
+
 ### Added
 - The Page header pattern, at `/patterns/page-header`: the quieter introduction at the top of an inner page,
   the partner to the Page opener. The `h1` in heading/1, a still Cell field band 16 cells tall at the reading
