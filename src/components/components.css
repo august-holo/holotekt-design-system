@@ -83,6 +83,95 @@
     cursor: not-allowed;
   }
 
+  /* --- CellField ------------------------------------------------------------------------------- */
+  /* The field layer sits under the children (z-index -1 inside an isolated stacking context) and paints
+     the frames through its pseudo-elements: a 1-bit strip as a luminance mask over the token colour,
+     stepped by the generated keyframes (cells.css). Still: paused on the current frame, colour eases to
+     surface/cell. Active: running, surface/cell-active. The settle duration is the second of the two
+     non-token durations in this file, until there is a motion foundation. */
+  .ht-cell-field {
+    --_ht-settle-duration: 400ms;
+    --_ht-fill: var(--ht-cell-field-color, var(--ht-color-surface-cell));
+    position: relative;
+    isolation: isolate;
+  }
+  .ht-cell-field[data-active] {
+    --_ht-fill: var(--ht-cell-field-color, var(--ht-color-surface-cell-active));
+  }
+  .ht-cell-field__layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    content-visibility: auto;
+  }
+  .ht-cell-field__layer::before,
+  .ht-cell-field__layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--_ht-fill);
+    transition: background-color var(--_ht-settle-duration) ease-out;
+    mask-image: var(--_ht-strip);
+    mask-mode: luminance;
+    /* The strip is one pixel per cell; without this the browser smooths the 8x upscale and cell edges blend. */
+    image-rendering: pixelated;
+    mask-repeat: repeat;
+    mask-size: var(--_ht-sheet);
+    mask-position: var(--_ht-start);
+    animation: var(--_ht-animation);
+    animation-play-state: paused;
+  }
+  .ht-cell-field[data-active] .ht-cell-field__layer::before,
+  .ht-cell-field[data-active] .ht-cell-field__layer::after {
+    animation-play-state: running;
+  }
+  /* Fill: one layer covers the box. */
+  .ht-cell-field:not(.ht-cell-field--frame) .ht-cell-field__layer::after {
+    display: none;
+  }
+  /* Frame: the outer band shows the rule; the inner band shows only cells that die young (this frame minus
+     the frame three steps earlier); the centre is clear. Each band is a ring cut with an evenodd polygon. */
+  .ht-cell-field--frame .ht-cell-field__layer::before {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--_ht-band-outer) var(--_ht-band-outer), calc(100% - var(--_ht-band-outer)) var(--_ht-band-outer), calc(100% - var(--_ht-band-outer)) calc(100% - var(--_ht-band-outer)), var(--_ht-band-outer) calc(100% - var(--_ht-band-outer)), var(--_ht-band-outer) var(--_ht-band-outer));
+  }
+  .ht-cell-field--frame .ht-cell-field__layer::after {
+    mask-image: var(--_ht-strip), var(--_ht-strip);
+    mask-composite: subtract;
+    clip-path: polygon(evenodd, var(--_ht-band-outer) var(--_ht-band-outer), calc(100% - var(--_ht-band-outer)) var(--_ht-band-outer), calc(100% - var(--_ht-band-outer)) calc(100% - var(--_ht-band-outer)), var(--_ht-band-outer) calc(100% - var(--_ht-band-outer)), var(--_ht-band-outer) var(--_ht-band-outer), var(--_ht-band-inner) var(--_ht-band-inner), calc(100% - var(--_ht-band-inner)) var(--_ht-band-inner), calc(100% - var(--_ht-band-inner)) calc(100% - var(--_ht-band-inner)), var(--_ht-band-inner) calc(100% - var(--_ht-band-inner)), var(--_ht-band-inner) var(--_ht-band-inner));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ht-cell-field__layer::before,
+    .ht-cell-field__layer::after {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  /* --- Loader ---------------------------------------------------------------------------------- */
+  /* One glider on a five by five field in the accent, the label beneath. No box, no track. */
+  .ht-loader {
+    --ht-cell-field-color: var(--ht-color-accent-default);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ht-gap-sm);
+  }
+  .ht-loader__field {
+    inline-size: calc(var(--ht-space-100) * 5);
+    block-size: calc(var(--ht-space-100) * 5);
+  }
+  .ht-loader__label {
+    color: var(--ht-color-text-muted);
+    font-family: var(--ht-ui-small-font-family);
+    font-size: var(--ht-ui-small-font-size);
+    font-weight: var(--ht-ui-small-font-weight);
+    line-height: var(--ht-ui-small-line-height);
+    letter-spacing: var(--ht-ui-small-letter-spacing);
+    text-transform: var(--ht-ui-small-text-transform);
+  }
+
   /* --- Icon ------------------------------------------------------------------------------------ */
   /* The text's colour, the thick border weight, square ends, one size. */
   .ht-icon {

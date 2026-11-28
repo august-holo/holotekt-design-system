@@ -4,6 +4,7 @@ import type { Decorator, Preview } from "@storybook/react-vite";
 import "../dist/tokens.css";
 import "../dist/text-styles.css";
 import "../src/components/components.css";
+import "../dist/cells.css"; // the generated Cell field frames, appended to components.css in the package
 import "../dist/fonts.css";
 import "./preview.css";
 

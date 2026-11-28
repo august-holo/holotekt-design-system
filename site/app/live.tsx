@@ -3,7 +3,8 @@
 // can describe each example without rendering it.
 import type { ReactNode } from "react";
 import type { LiveId } from "@/lib/pages";
-import { AccentBar, Button, Card, Cluster, Container, Divider, Grid, Icon, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
+import { AccentBar, Button, Card, CellField, Cluster, Container, Divider, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
+import { CellFieldSequence } from "./cell-field-sequence";
 import { Box } from "../../src/components/stories/box";
 import { SAMPLE_IMAGES, SAMPLE_ROWS } from "../../src/components/stories/samples";
 
@@ -40,7 +41,40 @@ const columns = [
   { title: "Result", text: "Shipped; abandonment at that step fell by a third." },
 ];
 
+const fieldBox = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", padding: "var(--ht-inset-lg)", flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" };
+
 export const LIVE: Record<LiveId, () => ReactNode> = {
+  "cell-field-states": () => (
+    <Cluster gap="lg">
+      <CellField style={fieldBox}><span className="ht-ui-body">Text may sit on a still field.</span></CellField>
+      <CellField active style={fieldBox} />
+    </Cluster>
+  ),
+  "cell-field-frame": () => (
+    <Cluster gap="lg">
+      <CellField variant="frame" style={fieldBox}><span className="ht-ui-body">The centre is always clear.</span></CellField>
+      <CellField variant="frame" active style={fieldBox}><span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Loading figures</span></CellField>
+    </Cluster>
+  ),
+  "cell-field-sequence": () => (
+    <CellFieldSequence>
+      <span className="ht-ui-body">The content has arrived; the field went still as it faded in.</span>
+    </CellFieldSequence>
+  ),
+  "cell-field-texture": () => (
+    <Card offset={false} style={cardWidth}>
+      <CellField as="div" style={{ margin: "calc(-1 * var(--ht-inset-lg))", padding: "var(--ht-inset-lg)", alignSelf: "stretch" }}>
+        <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Label</span>
+        <p className="ht-voice-human" style={{ margin: "var(--ht-space-200) 0 0" }}>A note on a quiet texture.</p>
+      </CellField>
+    </Card>
+  ),
+  "loader": () => (
+    <Cluster gap="lg">
+      <Loader />
+      <Loader label="Loading figures" />
+    </Cluster>
+  ),
   "icon-arrows": () => (
     <Cluster gap="lg">
       <span style={{ color: "var(--ht-color-text-primary)" }}><Icon name="arrow-right" label="Next" /></span>

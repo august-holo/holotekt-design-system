@@ -74,6 +74,14 @@
       "dot": {
         "$type": "color",
         "$value": "{color.orange.800}"
+      },
+      "cell": {
+        "$type": "color",
+        "$value": "{color.orange.900}"
+      },
+      "cell-active": {
+        "$type": "color",
+        "$value": "{color.orange.800}"
       }
     },
     "border": {

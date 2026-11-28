@@ -6,6 +6,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { chromium } from "playwright";
+import { PNG } from "pngjs";
 import { ROOT } from "./lib/tokens.mjs";
 
 const out = path.join(ROOT, "fixtures", "consumer", "out");
@@ -129,6 +130,67 @@ if (!navigation.iconStroke) problems.push("the NavLink arrow does not take the l
 if (!navigation.currentMarked) problems.push("the current NavLink is not marked aria-current and underlined");
 if (!navigation.nextFirstOnPhone) problems.push("the Pager does not stack next-first at phone width");
 if (navigation.pagerLinks !== 2) problems.push(`the Pager rendered ${navigation.pagerLinks} links through Next Link; expected 2`);
+// Cell field: the mask works (live cells in the token colour, gaps transparent), the active field runs,
+// the still one is paused, the frame's centre is clear, the Loader paints the accent, and reduced motion
+// stops everything. Pixels come from screenshots decoded with pngjs.
+const pixelsOf = async (selector) => {
+  const el = await page.$(selector);
+  const buf = await el.screenshot({ type: "png" });
+  const img = PNG.sync.read(buf);
+  const colours = new Map();
+  for (let i = 0; i < img.data.length; i += 4) { const k = `${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}`; colours.set(k, (colours.get(k) ?? 0) + 1); }
+  return { img, colours: [...colours.entries()].sort((a, b) => b[1] - a[1]) };
+};
+const rgb = (css) => { const m = css.match(/\d+/g); return m ? m.slice(0, 3).join(",") : css; };
+const fieldInfo = await page.evaluate(() => {
+  const cs = (el, pseudo) => getComputedStyle(el, pseudo);
+  const probe = (v) => { const p = document.createElement("span"); p.style.color = v; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+  const layer = (sel) => document.querySelector(sel + " .ht-cell-field__layer");
+  const anims = (el) => el.getAnimations({ subtree: true }).map((a) => ({ name: a.animationName, state: a.playState }));
+  const still = document.querySelector(".fixture-field-still"), active = document.querySelector(".fixture-field-active"), frame = document.querySelector(".fixture-field-frame"), loader = document.querySelector(".fixture-loader");
+  const text = still.querySelector(".fixture-field-text");
+  still.scrollIntoView({ block: "center" }); // elementFromPoint needs the field in the viewport
+  return {
+    pageBg: cs(document.documentElement).backgroundColor,
+    cell: probe("var(--ht-color-surface-cell)"), cellActive: probe("var(--ht-color-surface-cell-active)"), accent: probe("var(--ht-color-accent-default)"),
+    stillFill: cs(layer(".fixture-field-still"), "::before").backgroundColor, activeFill: cs(layer(".fixture-field-active"), "::before").backgroundColor,
+    activeAnims: anims(active), stillAnims: anims(still), frameAnims: anims(frame), loaderAnims: anims(loader),
+    layerVisibility: cs(layer(".fixture-field-still")).contentVisibility,
+    textAbove: (() => { const r = text.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 2, r.top + 2); return top === text || text.contains(top); })(),
+    loaderRole: loader.getAttribute("role"), layerHidden: layer(".fixture-field-active").getAttribute("aria-hidden"),
+    // content-visibility on the layer must change nothing about the children's layout
+    layoutSame: (() => { const r = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].join(","); }; const before = r(text) + "|" + r(still); layer(".fixture-field-still").style.contentVisibility = "visible"; const after = r(text) + "|" + r(still); layer(".fixture-field-still").style.contentVisibility = ""; return before === after; })(),
+  };
+});
+if (!fieldInfo.layoutSame) problems.push("content-visibility on the field layer changes the children's layout");
+// The page's dotted grid sits behind the fields and its dots are orange/200, the same as surface/cell-active in
+// light mode, so the grid is turned off for the pixel reads: only the field and the plain page colour remain.
+await page.evaluate(() => { document.documentElement.style.backgroundImage = "none"; });
+const stillPx = await pixelsOf(".fixture-field-active");
+const framePx = await pixelsOf(".fixture-field-frame");
+const loaderPx = await pixelsOf(".fixture-loader .ht-cell-field");
+const has = (px, colour) => px.colours.some(([k]) => k === rgb(colour));
+if (!has(stillPx, fieldInfo.cellActive)) problems.push(`the active field paints no pixel in surface/cell-active (${fieldInfo.cellActive}); top colours ${stillPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
+if (!has(stillPx, fieldInfo.pageBg)) problems.push("the active field's gaps are not transparent (no page-colour pixels)");
+if (stillPx.colours.length > 3) problems.push(`the active field has ${stillPx.colours.length} colours; expected the cell colour and the page behind it (crisp cells, no blending)`);
+if (!has(framePx, fieldInfo.cellActive)) problems.push("the frame variant paints no pixel in surface/cell-active");
+// the frame's centre: a 256x128 box has 40px bands, so the centre strip (y 40..88, x 40..216) must be page colour
+// only; two pixels in from the band edge, because the clip edge is anti-aliased when the box sits at a fractional offset
+{ const { img } = framePx; let wrong = 0; for (let y = 43; y < 85; y++) for (let x = 43; x < 213; x++) { const i = (y * img.width + x) * 4; if (`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}` !== rgb(fieldInfo.pageBg)) wrong++; } if (wrong) problems.push(`the frame's centre has ${wrong} painted pixels; expected none`); }
+if (!has(loaderPx, fieldInfo.accent)) problems.push(`the Loader paints no pixel in accent/default (${fieldInfo.accent}); top colours ${loaderPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
+if (rgb(fieldInfo.stillFill) !== rgb(fieldInfo.cell)) problems.push(`the still field's fill is ${fieldInfo.stillFill}, expected surface/cell ${fieldInfo.cell}`);
+if (!fieldInfo.activeAnims.some((a) => a.state === "running")) problems.push("the active field has no running animation");
+if (fieldInfo.stillAnims.some((a) => a.state === "running")) problems.push("the still field has a running animation; expected paused");
+if (!fieldInfo.frameAnims.some((a) => a.state === "running") || !fieldInfo.loaderAnims.some((a) => a.state === "running")) problems.push("the frame field or the Loader has no running animation");
+if (fieldInfo.layerVisibility !== "auto") problems.push(`the field layer's content-visibility is ${fieldInfo.layerVisibility}, expected auto`);
+if (!fieldInfo.textAbove) problems.push("the text on a still field is not above the field");
+if (fieldInfo.loaderRole !== "status" || fieldInfo.layerHidden !== "true") problems.push("the Loader is not a status or the field layer is not aria-hidden");
+// reduced motion: nothing runs
+await page.emulateMedia({ reducedMotion: "reduce" });
+const reduced = await page.evaluate(() => document.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith("ht-cell")).length);
+if (reduced !== 0) problems.push(`${reduced} cell animations run under prefers-reduced-motion: reduce; expected none`);
+await page.emulateMedia({ reducedMotion: "no-preference" });
+await page.evaluate(() => { document.documentElement.style.backgroundImage = ""; });
 await page.setViewportSize({ width: 800, height: 900 });
 const tablet = await page.evaluate(() => {
   const r = (el) => el.getBoundingClientRect();
@@ -155,4 +217,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing`);

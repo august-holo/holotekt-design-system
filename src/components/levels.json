@@ -43,6 +43,13 @@
       "madeOf": [],
       "summary": "A raised surface for a note, aside or summary."
     },
+    "CellField": {
+      "level": "atom",
+      "title": "Cell field",
+      "slug": "cell-field",
+      "madeOf": [],
+      "summary": "A surface of small cells run by a real cellular automaton."
+    },
     "Divider": {
       "level": "atom",
       "title": "Divider",
@@ -91,6 +98,15 @@
         "NavLink"
       ],
       "summary": "Previous and next, for moving through a series."
+    },
+    "Loader": {
+      "level": "molecule",
+      "title": "Loader",
+      "slug": "loader",
+      "madeOf": [
+        "CellField"
+      ],
+      "summary": "A glider on a five by five cell field, with the word beneath."
     },
     "ThumbnailList": {
       "level": "organism",

@@ -6,5 +6,9 @@
   {
     "token": "color.surface.dot",
     "reason": "Dots of the page background. Decoration; text contrast is measured against surface/page."
+  },
+  {
+    "token": "color.surface.cell-active",
+    "reason": "Moving decoration; no text sits on it."
   }
 ]

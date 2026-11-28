@@ -92,6 +92,16 @@
         "$type": "color",
         "$value": "{color.orange.200}",
         "$description": "Dots of the dotted grid on the page background. Decoration only: never behind text on its own. Provisional values."
+      },
+      "cell": {
+        "$type": "color",
+        "$value": "{color.orange.100}",
+        "$description": "Cells of a still Cell field. Text may sit on it."
+      },
+      "cell-active": {
+        "$type": "color",
+        "$value": "{color.orange.200}",
+        "$description": "Cells of a moving Cell field. No text sits on it."
       }
     },
     "border": {

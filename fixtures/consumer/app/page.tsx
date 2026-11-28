@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AccentBar, Button, Card, Cluster, Container, Divider, Grid, NavLink, Pager, Section, Stack } from "holotekt-design-system/components";
+import { AccentBar, Button, Card, CellField, Cluster, Container, Divider, Grid, Loader, NavLink, Pager, Section, Stack } from "holotekt-design-system/components";
 import { Rows } from "./rows";
 
 export default function Page() {
@@ -38,6 +38,13 @@ export default function Page() {
           </Cluster>
           <Rows />
         </Stack>
+        <CellField active className="fixture-field-active" style={{ inlineSize: "256px", blockSize: "128px" }} />
+        <CellField className="fixture-field-still" style={{ inlineSize: "256px", blockSize: "128px", padding: "16px" }}>
+          <span className="fixture-field-text">Text on a still field</span>
+        </CellField>
+        <CellField variant="frame" active className="fixture-field-frame" style={{ inlineSize: "256px", blockSize: "128px" }} />
+        <CellField active className="fixture-field-odd" style={{ inlineSize: "300px", blockSize: "100px" }} />
+        <Loader className="fixture-loader" />
         <Grid className="fixture-grid">
           <Grid.Item span={8}>
             <div>Eight columns</div>

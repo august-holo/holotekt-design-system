@@ -24,8 +24,13 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"))
 // 1. Compile.
 execFileSync(path.join(ROOT, "node_modules", ".bin", "tsc"), ["-p", path.join(ROOT, "tsconfig.json")], { stdio: "inherit" });
 
-// 2. The stylesheet.
-const css = fs.readFileSync(path.join(SRC, "components.css"), "utf8");
+// 2. The stylesheet, with the generated Cell field frames (scripts/build-cells.mjs) appended.
+const cellsFile = path.join(DIST, "cells.css");
+if (!fs.existsSync(cellsFile)) {
+  console.error("✗ dist/cells.css does not exist; run `npm run cells:build` first.");
+  process.exit(1);
+}
+const css = fs.readFileSync(path.join(SRC, "components.css"), "utf8") + "\n" + fs.readFileSync(cellsFile, "utf8");
 fs.writeFileSync(path.join(DIST, "components.css"), css);
 
 // 3. Props and descriptions from the types.
@@ -145,6 +150,8 @@ if (levelProblems.length) {
 
 // 4. Tokens used, from the CSS, attributed to the component whose class is the selector's subject.
 const byClass = [
+  ["ht-cell-field", "CellField"],
+  ["ht-loader", "Loader"],
   ["ht-nav-link", "NavLink"],
   ["ht-pager", "Pager"],
   ["ht-icon", "Icon"],
@@ -188,7 +195,8 @@ const walk = (text) => {
     while (j < text.length && depth) { if (text[j] === "{") depth++; else if (text[j] === "}") depth--; j++; }
     const selector = text.slice(i, open).replace(/\/\*[\s\S]*?\*\//g, "").trim();
     const body = text.slice(open + 1, j - 1);
-    if (selector.startsWith("@")) walk(body);
+    if (selector.startsWith("@keyframes")) { /* frame offsets, not selectors; the keyframes set positions only */ }
+    else if (selector.startsWith("@")) walk(body);
     else {
       const comp = componentFor(selector);
       if (!comp) problems.push(`no component owns the selector "${selector}"`);

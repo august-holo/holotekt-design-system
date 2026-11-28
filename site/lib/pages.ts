@@ -52,7 +52,7 @@ export type Block =
   | { kind: "live"; example: LiveId; label: string; code: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -506,7 +506,7 @@ export function homePage(): Page {
 // Levels, parts and summaries come from src/components/levels.json through dist/components.json;
 // the when-to-use rows, rules and examples mirror each component's Figma sheet.
 
-export const COMPONENT_PAGES = ["accent-bar", "button", "card", "divider", "icon", "nav-link", "thumbnail", "pager", "thumbnail-row", "thumbnail-list"] as const;
+export const COMPONENT_PAGES = ["accent-bar", "button", "card", "cell-field", "divider", "icon", "nav-link", "thumbnail", "loader", "pager", "thumbnail-row", "thumbnail-list"] as const;
 export type ComponentSlug = (typeof COMPONENT_PAGES)[number];
 
 type WhenRow = { when: string; use: Part[] };
@@ -629,6 +629,47 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       { kind: "live", example: "pager-both", label: "Both sides", code: `<Pager\n  previous={{ href: "/work/evidence", title: "Building an evidence-based design foundation", linkComponent: Link }}\n  next={{ href: "/work/flows", title: "Designing end-to-end user flows", linkComponent: Link }}\n/>` },
       { kind: "live", example: "pager-sides", label: "At the last item (previous only) and at the first (next only): each keeps its side", code: `<Pager previous={{ href: "/work/evidence", title: "…" }} />\n<Pager next={{ href: "/work/flows", title: "…" }} />` },
     ],
+  },
+  "cell-field": {
+    when: [
+      { when: "A card, image or section is loading", use: [ref("CellField"), { text: ", active, in place of a skeleton or shimmer" }] },
+      { when: "Content has arrived in that area", use: [{ text: "The same " }, ref("CellField"), { text: ", now still, as the text fades in" }] },
+      { when: "A surface wants a quiet texture", use: [ref("CellField"), { text: ", still" }] },
+      { when: "Loading must never sit behind content, or content wants a living border", use: [ref("CellField"), { text: ", frame" }] },
+      { when: "A small wait with no area to fill", use: [{ text: "Loader", href: "/components/loader" }, { text: ", not this" }] },
+      { when: "Showing how far along something is", use: [{ text: "Not this. It says something is happening, not how much." }] },
+    ],
+    rules: [
+      "It is a real automaton (Conway’s Game of Life). The frames are computed by the rule when the system is built, and the loop plays them forward, then back, so it closes without a jump; the loop as a whole is not the rule running. Nothing is simulated in the page.",
+      "Two states. Active: it moves, in surface/cell-active. Still: it stops on the frame it is on and eases to surface/cell.",
+      "Text may sit on a still field. Text never sits on an active one: when content arrives the field goes still as the text fades in.",
+      "Frame is the same component with one more rule: the outer two cells follow the rule, the next three show only cells that die young (this frame minus the frame three steps earlier), and nothing lives further in, so the centre is always clear.",
+      "Slow: seven steps a second. With reduced motion it never moves and shows one frame, in either state.",
+      "Decoration: the field is hidden from assistive technology. A loading state also needs words (see Loader) or a status message.",
+      "The colour is a light tint of the accent. It is not a status colour and it is not elevation.",
+      "Sparingly as texture: one or two fields in view, not every card.",
+      "The cells tile from the top left of the box, so a box whose width or height is not a multiple of 8px shows partial cells at its right and bottom edges. Size fields in multiples of space/200 where the edge shows.",
+    ],
+    examples: [
+      { kind: "live", example: "cell-field-states", label: "Still, with text on it, and active beside it", code: `<CellField>…text…</CellField>\n<CellField active />` },
+      { kind: "live", example: "cell-field-frame", label: "Frame: still with text in the clear centre, and active around a loading label", code: `<CellField variant="frame" active>\n  <span className="ht-ui-small">Loading figures</span>\n</CellField>` },
+      { kind: "live", example: "cell-field-sequence", label: "The sequence: active for about a second, then still as the text fades in (reload to see it again)", code: `const [arrived, setArrived] = useState(false);\n…\n<CellField active={!arrived}>\n  <div style={{ opacity: arrived ? 1 : 0 }}>…</div>\n</CellField>` },
+      { kind: "live", example: "cell-field-texture", label: "As a quiet texture on a card, still", code: `<Card offset={false} style={{ position: "relative" }}>\n  <CellField as="div">…</CellField>\n</Card>` },
+    ],
+  },
+  loader: {
+    when: [
+      { when: "A small wait with no area to fill (an action, an inline fetch)", use: [ref("Loader")] },
+      { when: "A card, image or section is loading", use: [{ text: "Cell field", href: "/components/cell-field" }, { text: ", active, not this" }] },
+    ],
+    rules: [
+      "A five by five Cell field running one glider. The glider returns to its start every 20 steps, so it loops exactly.",
+      "Always with words. “Loading” by default; say what is loading when you can (“Loading figures”).",
+      "Announced to assistive technology as a status. The cells themselves are hidden.",
+      "No box and no track: only the live cells are drawn.",
+      "With reduced motion the glider is still and the words carry it.",
+    ],
+    examples: [{ kind: "live", example: "loader", label: "The default, and one that says what is loading", code: `<Loader />\n<Loader label="Loading figures" />` }],
   },
   divider: {
     when: [

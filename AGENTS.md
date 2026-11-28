@@ -20,6 +20,10 @@ https://designsystem.holotekt.com. `SPEC.md` is the full brief; this file is the
 - `src/components/package.json` is not a package: Storybook's components manifest names each component's import
   after the nearest `package.json`, so this marker gives `holotekt-design-system/components` instead of the
   root. Nothing resolves modules through it; leave it alone.
+- `scripts/build-cells.mjs` computes the Cell field's frames (Life on a wrapping tile, forward then back) into
+  `dist/cells/` and `dist/cells.css`, which the component build appends to `dist/components.css`. The frames
+  are real generations of the rule; the interleaved strip order and the two-layer "young cells" band are
+  explained at the top of the script. Budget: under 5 KB of assets.
 - `scripts/`: build, check, diff and release. `scripts/lib/tokens.mjs` holds the shared logic. Timestamps and
   changelog dates use the machine's local time with its UTC offset, not UTC.
 - `dist/`: build output (gitignored). The site and consumers read `dist/tokens.json` and `dist/components.json`.

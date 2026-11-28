@@ -7,6 +7,20 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- Two colour roles from Figma: `surface/cell` (`orange/100`, dark `orange/900`), cells of a still Cell
+  field, with four contrast pairs (`text/primary`, `secondary`, `muted`, `link` on it; the tightest is
+  `text/link` in dark at 5.98:1); and `surface/cell-active` (`orange/200`, dark `orange/800`), cells of a
+  moving field, exempt from contrast pairs because no text sits on it.
+- `CellField`, an atom: a surface of square cells run by Conway's Game of Life. The frames are computed by
+  the rule by `scripts/build-cells.mjs` when the system is built and played forward, then back, by CSS
+  (a 1-bit strip as a luminance mask over the token colour, stepped at seven steps a second); nothing is
+  simulated in the page. `active` moves it in `surface/cell-active`; off, it pauses on its frame and eases
+  to `surface/cell`. `variant="frame"` keeps the centre clear. Reduced motion shows one frame. It holds
+  children above the field and is hidden from assistive technology. Assets: 2,639 bytes.
+- `Loader`, a molecule made of Cell field: one glider on a five by five field in `accent/default`, the
+  label beneath, a `role="status"`.
+
 ## [0.13.0] - 2026-11-28
 
 ### Added
