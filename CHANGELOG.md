@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-11-28
+
 ### Added
 - `CellField` and `Loader` take `color` (still) and `CellField` `activeColor` (moving): one of the system's
   colour variables, or a list of two to four as a range spread from the top left to the bottom right. They set
