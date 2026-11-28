@@ -186,14 +186,18 @@ if (!has(framePx, fieldInfo.cell)) problems.push("the frame variant paints no pi
 if (!has(loaderPx, fieldInfo.accent)) problems.push(`the Loader paints no pixel in accent/default (${fieldInfo.accent}); top colours ${loaderPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
 if (rgb(fieldInfo.stillFill) !== rgb(fieldInfo.cellQuiet)) problems.push(`the quiet field's fill is ${fieldInfo.stillFill}, expected surface/cell-quiet ${fieldInfo.cellQuiet}`);
 // the two tones paint their roles, in both themes
+// Switching the theme eases the fill over the field's settle duration (400ms), so each read waits for it.
+const settle = () => page.waitForTimeout(600);
 const tones = async (theme) => {
   await page.evaluate((t) => { if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); }, theme);
+  await settle();
   const roles = await page.evaluate(() => { const probe = (v) => { const p = document.createElement("span"); p.style.color = v; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }; return { cell: probe("var(--ht-color-surface-cell)"), quiet: probe("var(--ht-color-surface-cell-quiet)") }; });
   const d = await pixelsOf(".fixture-field-active"), q = await pixelsOf(".fixture-field-quiet-active");
   return { roles, defaultOk: has(d, roles.cell), quietOk: has(q, roles.quiet), distinct: rgb(roles.cell) !== rgb(roles.quiet) };
 };
 for (const theme of ["light", "dark"]) { const t = await tones(theme); if (!t.defaultOk || !t.quietOk || !t.distinct) problems.push(`${theme}: default tone paints surface/cell ${t.defaultOk}, quiet tone paints surface/cell-quiet ${t.quietOk}, roles distinct ${t.distinct}`); }
 await page.evaluate(() => document.documentElement.removeAttribute("data-theme"));
+await settle();
 if (!fieldInfo.activeAnims.some((a) => a.state === "running")) problems.push("the active field has no running animation");
 if (fieldInfo.stillAnims.some((a) => a.state === "running")) problems.push("the still field has a running animation; expected paused");
 if (!fieldInfo.frameAnims.some((a) => a.state === "running") || !fieldInfo.loaderAnims.some((a) => a.state === "running")) problems.push("the frame field or the Loader has no running animation");
