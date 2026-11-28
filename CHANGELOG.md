@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-11-28
+
 ### Added
 - `CellField variant="edge"`, alive at one edge (`edge`: `end` by default, `start`, `top` or `bottom`, in
   logical directions): cells are full at that edge and thin out in three bands sharing the reach (all cells,
