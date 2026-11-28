@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.18.2] - 2026-11-28
+
 ### Changed
 - **The Page header pattern changed shape.** It is now three things: a back link (Nav link, arrow before),
   the title in heading/1, and the rule: a still Cell field 4 cells tall across the full width of the page

@@ -1,6 +1,6 @@
 {
   "name": "holotekt-design-system",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "description": "Design tokens, React components and documentation for the holotekt design system.",
   "license": "MIT",
   "private": false,
