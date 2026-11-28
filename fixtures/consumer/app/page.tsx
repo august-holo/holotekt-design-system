@@ -39,9 +39,10 @@ export default function Page() {
           <Rows />
         </Stack>
         <CellField active className="fixture-field-active" style={{ inlineSize: "256px", blockSize: "128px" }} />
-        <CellField className="fixture-field-still" style={{ inlineSize: "256px", blockSize: "128px", padding: "16px" }}>
-          <span className="fixture-field-text">Text on a still field</span>
+        <CellField tone="quiet" className="fixture-field-still" style={{ inlineSize: "256px", blockSize: "128px", padding: "16px" }}>
+          <span className="fixture-field-text">Text on a quiet field that is still</span>
         </CellField>
+        <CellField active tone="quiet" className="fixture-field-quiet-active" style={{ inlineSize: "256px", blockSize: "64px" }} />
         <CellField variant="frame" active className="fixture-field-frame" style={{ inlineSize: "256px", blockSize: "128px" }} />
         <CellField active className="fixture-field-odd" style={{ inlineSize: "300px", blockSize: "100px" }} />
         <CellField variant="frame" className="fixture-field-odd-frame" style={{ inlineSize: "300px", blockSize: "140px" }}>

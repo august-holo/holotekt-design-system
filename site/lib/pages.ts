@@ -635,8 +635,8 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
   "cell-field": {
     when: [
       { when: "A card, image or section is loading", use: [ref("CellField"), { text: ", active, in place of a skeleton or shimmer" }] },
-      { when: "Content has arrived in that area", use: [{ text: "The same " }, ref("CellField"), { text: ", now still, as the text fades in" }] },
-      { when: "A surface wants a quiet texture", use: [ref("CellField"), { text: ", still" }] },
+      { when: "Content has arrived in that area", use: [{ text: "The same " }, ref("CellField"), { text: ", now quiet and still, as the text fades in" }] },
+      { when: "A surface wants a quiet texture", use: [ref("CellField"), { text: ", quiet tone, still" }] },
       { when: "Loading must never sit behind content, or content wants a living border", use: [ref("CellField"), { text: ", frame" }] },
       { when: "Content wants a field growing in from one side", use: [ref("CellField"), { text: ", edge" }] },
       { when: "A small wait with no area to fill", use: [{ text: "Loader", href: "/components/loader" }, { text: ", not this" }] },
@@ -644,12 +644,12 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     ],
     rules: [
       "It is a real automaton (Conway’s Game of Life). The frames are computed by the rule when the system is built, and the loop plays them forward, then back, so it closes without a jump; the loop as a whole is not the rule running. Nothing is simulated in the page.",
-      "Two states. Active: it moves, in surface/cell-active. Still: it stops on the frame it is on and eases to surface/cell.",
-      "Text may sit on a still field. Text never sits on an active one: when content arrives the field goes still as the text fades in.",
+      "Two states, moving or still, and two tones. Active moves; off, it stops on the frame it is on. The default tone is surface/cell; the quiet tone is surface/cell-quiet. Changing the tone eases the colour; the state alone does not change it.",
+      "Text may sit only on a quiet field that is still. Nothing sits on a default field: use the frame, the edge or a band so content is clear of the cells. A fill field in the default tone may be given children (a site may place content on a solid surface inside it), but bare text there fails contrast.",
       "Frame is the same component with one more rule: the outer two cells follow the rule, the next three show only cells that die young (this frame minus the frame three steps earlier), and nothing lives further in, so the centre is always clear.",
       "Slow: seven steps a second. With reduced motion it never moves and shows one frame, in either state.",
       "Decoration: the field is hidden from assistive technology. A loading state also needs words (see Loader) or a status message.",
-      "The colour is a light tint of the accent. It is not a status colour and it is not elevation.",
+      "The colours are tints of the accent. They are not status colours and they are not elevation.",
       "Sparingly as texture: one or two fields in view, not every card.",
       "The frame holds its content: it pads its children by the band plus one empty cell (6 cells, space/700), so they sit inside the band without measuring. Below layout/breakpoint/md the band is 1 cell then 2 and the padding 4 cells (space/600). Fill has no padding.",
       "Edge is alive at one edge (end by default, or start, top, bottom, in logical directions): cells are full at that edge and thin out moving away from it, in three bands sharing the reach (all cells, cells at most three steps old, cells one step old), then stop. Along the inline axis the reach is a third of the box in whole cells; along the block axis it is twelve cells (space/900), since a box's height follows its content. It pads its content on the live side by the reach plus one cell. Below layout/breakpoint/md, start and end behave as top, so on a phone the field is a band above the content.",
@@ -659,23 +659,23 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       {
         title: "Colours",
         blocks: [
-          { kind: "p", text: "The still and moving colours are the public custom properties --ht-cell-field-color and --ht-cell-field-color-active, which a site sets in CSS or through the color and activeColor props. Each takes one colour or a list of two to four: a list is a range, spread across the field from the top left to the bottom right, and each cell takes the colour at its position. Values should be the system's colour variables; the consumer rules still forbid raw colour values in a site." },
-          { kind: "live", example: "cell-field-colours", label: "The default; one colour, status/working/subtle; and a range from status/working/subtle to status/done/subtle", code: `<CellField>…</CellField>\n<CellField color="var(--ht-color-status-working-subtle)">…</CellField>\n<CellField active activeColor={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} />` },
+          { kind: "p", text: "The tone picks the role: default is surface/cell, quiet is surface/cell-quiet. The public custom properties --ht-cell-field-color and --ht-cell-field-color-active override it, set in CSS or through the color and activeColor props. Each takes one colour or a list of two to four: a list is a range, spread across the field from the top left to the bottom right, and each cell takes the colour at its position. Without activeColor the moving colour is the still colour. Values should be the system's colour variables; the consumer rules still forbid raw colour values in a site." },
+          { kind: "live", example: "cell-field-colours", label: "The default tone; the quiet tone, with text; one colour, status/working/subtle; and a range from status/working/subtle to status/done/subtle", code: `<CellField />\n<CellField tone="quiet">…</CellField>\n<CellField color="var(--ht-color-status-working-subtle)" />\n<CellField active color={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} />` },
           { kind: "list", items: [
-            "The four contrast pairs cover the default still colour only. With any other colour, text on a still field must reach 4.5:1 against the darkest colour in the range, and that is the site's job to check.",
-            "The default colour is not a status colour. A site may pass a status role's subtle colour when the field belongs to something with that status.",
-            "A plain colour eases between states; a range switches without easing.",
+            "The four contrast pairs cover the quiet tone only, still. With any other colour, text on a still field must reach 4.5:1 against the darkest colour in the range, and that is the site's job to check.",
+            "The default tone is not a status colour. A site may pass a status role's subtle colour when the field belongs to something with that status.",
+            "A plain colour eases when the tone or the colour changes; a range switches without easing.",
           ] },
         ],
       },
     ],
     examples: [
-      { kind: "live", example: "cell-field-states", label: "Still, with text on it, and active beside it", code: `<CellField>…text…</CellField>\n<CellField active />` },
+      { kind: "live", example: "cell-field-states", label: "Default tone, still and active; nothing sits on either", code: `<CellField />\n<CellField active />` },
       { kind: "live", example: "cell-field-frame", label: "Frame: still with text in the clear centre, and active around a loading label; the frame pads its own content", code: `<CellField variant="frame" active>\n  <span className="ht-ui-small">Loading figures</span>\n</CellField>` },
       { kind: "live", example: "cell-field-edges", label: "Edge: end (the default) and start, active; the text sits in the clear two thirds. Narrow the window and both become a band above the content", code: `<CellField variant="edge" active>…</CellField>\n<CellField variant="edge" edge="start">…</CellField>` },
       { kind: "live", example: "cell-field-frame-padding", label: "A frame box of 300 by 140, not a multiple of 8: whole cells on every side, the content inset by exactly the padding", code: `<CellField variant="frame" style={{ inlineSize: 300, blockSize: 140 }}>…</CellField>` },
-      { kind: "live", example: "cell-field-sequence", label: "The sequence: active for about a second, then still as the text fades in (reload to see it again). This composition is the pattern Content arriving, at /patterns/content-arriving", code: `const [arrived, setArrived] = useState(false);\n…\n<CellField active={!arrived}>\n  <div style={{ opacity: arrived ? 1 : 0 }}>…</div>\n</CellField>` },
-      { kind: "live", example: "cell-field-texture", label: "As a quiet texture on a card, still", code: `<Card offset={false} style={{ position: "relative" }}>\n  <CellField as="div">…</CellField>\n</Card>` },
+      { kind: "live", example: "cell-field-sequence", label: "The sequence: the default tone moving for about a second, then quiet and still as the text fades in (reload to see it again). This composition is the pattern Content arriving, at /patterns/content-arriving", code: `const [arrived, setArrived] = useState(false);\n…\n<CellField active={!arrived}>\n  <div style={{ opacity: arrived ? 1 : 0 }}>…</div>\n</CellField>` },
+      { kind: "live", example: "cell-field-texture", label: "As a quiet texture on a card: the quiet tone, still, with text on it", code: `<Card offset={false}>\n  <CellField tone="quiet" as="div">…</CellField>\n</Card>` },
     ],
   },
   loader: {
@@ -994,14 +994,14 @@ export function PageOpener() {
   },
   "content-arriving": {
     title: "Content arriving",
-    role: "A loading area settling as its content appears: the field is active while the content loads, then goes still as the text fades in.",
-    layouts: [{ name: "Fill", when: "The area the content will take, active, then still with the content on it. Use the frame variant when the content must never sit under cells while loading.", example: "cell-field-sequence" }],
-    behaviour: ["The field is active until the content arrives, then still; the content fades in over the still field. With reduced motion the field never moves."],
-    rules: ["Text never sits on moving cells.", "A loading state also needs words or a status message; the field alone is decoration.", "Say what arrived if it matters: the content, not a spinner, is the signal."],
-    parts: [{ text: "Cell field", href: "/components/cell-field" }, { text: " (fill or frame), the content's own components" }],
+    role: "A loading area settling as its content appears: the field runs in the default tone while the content loads, then switches to the quiet tone and stops as the text fades in.",
+    layouts: [{ name: "Fill", when: "The area the content will take: the default tone, moving, then quiet and still with the content on it. Use the frame variant when the content must never sit under cells while loading.", example: "cell-field-sequence" }],
+    behaviour: ["The field moves in the default tone until the content arrives, then switches to the quiet tone and stops; the content fades in over the quiet, still field. With reduced motion the field never moves."],
+    rules: ["Text sits only on the quiet tone, and only once the field is still.", "A loading state also needs words or a status message; the field alone is decoration.", "Say what arrived if it matters: the content, not a spinner, is the signal."],
+    parts: [{ text: "Cell field", href: "/components/cell-field" }, { text: " (fill or frame, default then quiet), the content's own components" }],
     snippet: `const [arrived, setArrived] = useState(false);
 // … setArrived(true) when the content is ready
-<CellField active={!arrived}>
+<CellField active={!arrived} tone={arrived ? "quiet" : "default"}>
   <div style={{ opacity: arrived ? 1 : 0, transition: "opacity 400ms ease-out" }} aria-hidden={!arrived}>
     {content}
   </div>

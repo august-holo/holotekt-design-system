@@ -75,13 +75,13 @@
         "$type": "color",
         "$value": "{color.orange.800}"
       },
-      "cell": {
+      "cell-quiet": {
         "$type": "color",
         "$value": "{color.orange.900}"
       },
-      "cell-active": {
+      "cell": {
         "$type": "color",
-        "$value": "{color.orange.800}"
+        "$value": "{color.orange.700}"
       }
     },
     "border": {

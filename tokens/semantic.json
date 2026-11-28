@@ -93,15 +93,15 @@
         "$value": "{color.orange.200}",
         "$description": "Dots of the dotted grid on the page background. Decoration only: never behind text on its own. Provisional values."
       },
-      "cell": {
+      "cell-quiet": {
         "$type": "color",
         "$value": "{color.orange.100}",
-        "$description": "Cells of a still Cell field. Text may sit on it."
+        "$description": "Cells of a quiet Cell field. The only cell colour text may sit on, and only when the field is still."
       },
-      "cell-active": {
+      "cell": {
         "$type": "color",
-        "$value": "{color.orange.200}",
-        "$description": "Cells of a moving Cell field. No text sits on it."
+        "$value": "{color.orange.300}",
+        "$description": "Cells of a Cell field, the default. Decoration: no text sits on it."
       }
     },
     "border": {

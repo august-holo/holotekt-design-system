@@ -7,21 +7,27 @@ const box = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", padding: "var(--h
 const meta = {
   title: "Atoms/Cell field", // level/title from levels.json; the component build checks it
   component: CellField,
-  parameters: { docs: { description: { component: "A surface of small cells run by Conway's Game of Life: the frames are computed by the rule when the system is built and played forward, then back. Active it moves in surface/cell-active; still it stops on its frame in surface/cell. Decoration, hidden from assistive technology. Usage guidance: https://designsystem.holotekt.com/components/cell-field" } } },
+  parameters: { docs: { description: { component: "A surface of small cells run by Conway's Game of Life: the frames are computed by the rule when the system is built and played forward, then back. Active it moves; still it stops on its frame. Two tones: default (surface/cell, nothing sits on it) and quiet (surface/cell-quiet, text may sit on it when still). Decoration, hidden from assistive technology. Usage guidance: https://designsystem.holotekt.com/components/cell-field" } } },
   args: { style: box },
 } satisfies Meta<typeof CellField>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Still: stopped on its frame, in surface/cell. Text may sit on it. */
-export const Still: Story = { args: { children: <span className="ht-ui-body">Text may sit on a still field.</span> } };
-/** Active: moving, in surface/cell-active. No text sits on it. */
+/** Still, default tone: stopped on its frame in surface/cell. Nothing sits on it. */
+export const Still: Story = {};
+/** Active, default tone: moving in surface/cell. */
 export const Active: Story = { args: { active: true } };
+/** Still, quiet tone: surface/cell-quiet, the only cell colour text may sit on. */
+export const StillQuiet: Story = { args: { tone: "quiet", children: <span className="ht-ui-body">Text may sit on a quiet field that is still.</span> } };
+/** Active, quiet tone: moving in surface/cell-quiet; no text while it moves. */
+export const ActiveQuiet: Story = { args: { tone: "quiet", active: true } };
 /** Frame, still: the outer band shows the rule, the inner band only cells that die young, the centre is clear. */
 export const FrameStill: Story = { args: { variant: "frame", style: { minBlockSize: box.minBlockSize }, children: <span className="ht-ui-body">The centre is always clear.</span> } };
+/** Frame, quiet and still: the quiet tone in the bands, text in the clear centre. */
+export const FrameQuiet: Story = { args: { variant: "frame", tone: "quiet", style: { minBlockSize: box.minBlockSize }, children: <span className="ht-ui-body">The quiet tone, still.</span> } };
 /** Frame, active: a living border around a loading label. */
 export const FrameActive: Story = { args: { variant: "frame", active: true, style: { minBlockSize: box.minBlockSize }, children: <span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Loading figures</span> } };
-/** The sequence: active for about a second, then still as the text fades in. */
+/** The sequence: the default tone moving for about a second, then quiet and still as the text fades in. */
 export const ContentArrives: Story = {
   render: () => (
     <CellFieldSequence>
@@ -39,7 +45,7 @@ export const ContentArrivesInAFrame: Story = {
 };
 /** The glider pattern, which the Loader uses: a five by five tile at space/100 cells, in the parent's colour. */
 export const Glider: Story = { args: { pattern: "glider", active: true, style: { inlineSize: "calc(var(--ht-space-100) * 5)", blockSize: "calc(var(--ht-space-100) * 5)", "--ht-cell-field-color": "var(--ht-color-accent-default)" } as React.CSSProperties } };
-/** One colour: a status role's subtle colour, for a field that belongs to something with that status. */
+/** One colour: a status role's subtle colour, for a field that belongs to something with that status. The colour overrides the tone. */
 export const OneColour: Story = { args: { color: "var(--ht-color-status-working-subtle)", children: <span className="ht-ui-body">A field in status/working/subtle.</span> } };
 /** A range: spread from the top left to the bottom right, each cell taking the colour at its position. */
 export const Range: Story = { args: { active: true, activeColor: ["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"] } };
@@ -57,7 +63,9 @@ export const EdgeStart: Story = { args: { variant: "edge", edge: "start", active
 export const EdgeTop: Story = { args: { variant: "edge", edge: "top", active: true, style: edgeBox, children: edgeText } };
 /** Edge, bottom. */
 export const EdgeBottom: Story = { args: { variant: "edge", edge: "bottom", active: true, style: edgeBox, children: edgeText } };
-/** Edge, still: text may sit in the clear part of a still field. */
+/** Edge, still: text sits in the clear part. */
 export const EdgeStill: Story = { args: { variant: "edge", style: edgeBox, children: edgeText } };
+/** Edge, quiet tone, active. */
+export const EdgeQuiet: Story = { args: { variant: "edge", tone: "quiet", active: true, style: edgeBox, children: edgeText } };
 /** At phone width, start and end behave as top with a reach of twelve cells. */
 export const EdgePhone: Story = { ...EdgeEnd, globals: { viewport: { value: "phone", isRotated: false } } };

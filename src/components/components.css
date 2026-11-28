@@ -86,20 +86,25 @@
   /* --- CellField ------------------------------------------------------------------------------- */
   /* The field layer sits under the children (z-index -1 inside an isolated stacking context) and paints
      the frames through its pseudo-elements: a 1-bit strip as a luminance mask over the token colour,
-     stepped by the generated keyframes (cells.css). Still: paused on the current frame, colour eases to
-     surface/cell. Active: running, surface/cell-active. The settle duration is the second of the two
-     non-token durations in this file, until there is a motion foundation. */
-  /* Colours: --ht-cell-field-color (still) and --ht-cell-field-color-active (moving) are public. A site sets
-     them in CSS or through the color and activeColor props; a list of colours becomes a gradient from the top
-     left to the bottom right, and each cell takes the colour at its position. */
+     stepped by the generated keyframes (cells.css). Active runs, still pauses on the current frame; the
+     colour comes from the tone (surface/cell, or surface/cell-quiet for the quiet tone) and eases when the
+     tone changes. The settle duration is the second of the two non-token durations in this file. */
+  /* Colours: --ht-cell-field-color and --ht-cell-field-color-active are public. A site sets them in CSS or
+     through the color and activeColor props; a list of colours becomes a gradient from the top left to the
+     bottom right, and each cell takes the colour at its position. Without them the tone's role applies, and
+     the moving colour is the still colour. */
   .ht-cell-field {
     --_ht-settle-duration: 400ms;
-    --_ht-fill: var(--ht-cell-field-color, var(--ht-color-surface-cell));
+    --_ht-tone: var(--ht-color-surface-cell);
+    --_ht-fill: var(--ht-cell-field-color, var(--_ht-tone));
     position: relative;
     isolation: isolate;
   }
+  .ht-cell-field[data-tone="quiet"] {
+    --_ht-tone: var(--ht-color-surface-cell-quiet);
+  }
   .ht-cell-field[data-active] {
-    --_ht-fill: var(--ht-cell-field-color-active, var(--ht-color-surface-cell-active));
+    --_ht-fill: var(--ht-cell-field-color-active, var(--ht-cell-field-color, var(--_ht-tone)));
   }
   /* The content wrapper holds the children above the field. The frame and edge variants pad it so children
      sit off the cells; fill adds nothing. */

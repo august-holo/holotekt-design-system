@@ -50,7 +50,7 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
   "page-opener-edge": () => <PageOpener layout="edge" headingAs="p" />,
   "cell-field-states": () => (
     <Cluster gap="lg">
-      <CellField style={fieldBox}><span className="ht-ui-body">Text may sit on a still field.</span></CellField>
+      <CellField style={fieldBox} />
       <CellField active style={fieldBox} />
     </Cluster>
   ),
@@ -60,15 +60,16 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
         <span className="ht-ui-body" style={{ display: "block", padding: "var(--ht-inset-lg)" }}>End, active: the field grows in from the end, full there and thinning out before it stops. The text sits in the clear two thirds.</span>
       </CellField>
       <CellField variant="edge" edge="start" style={{ minBlockSize: "calc(var(--ht-space-900) * 2)" }}>
-        <span className="ht-ui-body" style={{ display: "block", padding: "var(--ht-inset-lg)" }}>Start, still: text may sit in the clear part of a still field.</span>
+        <span className="ht-ui-body" style={{ display: "block", padding: "var(--ht-inset-lg)" }}>Start, still: the text sits in the clear part.</span>
       </CellField>
     </Stack>
   ),
   "cell-field-colours": () => (
     <Cluster gap="lg">
-      <CellField style={fieldBox}><span className="ht-ui-body">Default</span></CellField>
-      <CellField color="var(--ht-color-status-working-subtle)" style={fieldBox}><span className="ht-ui-body">One colour</span></CellField>
-      <CellField active activeColor={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} style={fieldBox} />
+      <CellField style={fieldBox} />
+      <CellField tone="quiet" style={fieldBox}><span className="ht-ui-body">Quiet, with text</span></CellField>
+      <CellField color="var(--ht-color-status-working-subtle)" style={fieldBox} />
+      <CellField active color={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} style={fieldBox} />
     </Cluster>
   ),
   "cell-field-frame-padding": () => (
@@ -78,7 +79,7 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
   ),
   "cell-field-frame": () => (
     <Cluster gap="lg">
-      <CellField variant="frame" style={frameBox}><span className="ht-ui-body">The centre is always clear.</span></CellField>
+      <CellField variant="frame" tone="quiet" style={frameBox}><span className="ht-ui-body">The centre is always clear; this one is the quiet tone.</span></CellField>
       <CellField variant="frame" active style={frameBox}><span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Loading figures</span></CellField>
     </Cluster>
   ),
@@ -89,7 +90,7 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
   ),
   "cell-field-texture": () => (
     <Card offset={false} style={cardWidth}>
-      <CellField as="div" style={{ margin: "calc(-1 * var(--ht-inset-lg))", padding: "var(--ht-inset-lg)", alignSelf: "stretch" }}>
+      <CellField as="div" tone="quiet" style={{ margin: "calc(-1 * var(--ht-inset-lg))", padding: "var(--ht-inset-lg)", alignSelf: "stretch" }}>
         <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Label</span>
         <p className="ht-voice-human" style={{ margin: "var(--ht-space-200) 0 0" }}>A note on a quiet texture.</p>
       </CellField>

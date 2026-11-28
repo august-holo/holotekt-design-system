@@ -7,6 +7,20 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Changed
+- **Breaking: the cell colour roles.** `surface/cell` changes meaning and value: it is now the default cell
+  colour, `orange/300` in light and `orange/700` in dark, decoration that no text sits on, and it is exempt
+  from the contrast pairs (`text/muted` on it is 3.96:1 in light, `text/link` 2.99:1 in dark). The old still
+  colour becomes `surface/cell-quiet` (`orange/100`, dark `orange/900`), the only cell colour text may sit on,
+  and the four contrast pairs move to it. `surface/cell-active` is removed from the tokens and the CSS. The
+  default cells now sit a step darker than the grid dots in light and a step lighter in dark, which closes
+  the open question about the two sharing a colour.
+- `CellField` takes `tone`: `default` or `quiet`, picking the role above; changing it eases the colour.
+  `active` now only means moving or still; the colour no longer changes with it unless `activeColor` is set,
+  and `color` overrides the tone. The rule on the page: text may sit only on a quiet field that is still;
+  nothing sits on a default field, use the frame, the edge or a band. Content arriving now runs in the default
+  tone while loading and switches to quiet as it stops. The Loader is unchanged.
+
 ## [0.17.0] - 2026-11-28
 
 ### Added

@@ -152,7 +152,7 @@ const fieldInfo = await page.evaluate(() => {
   still.scrollIntoView({ block: "center" }); // elementFromPoint needs the field in the viewport
   return {
     pageBg: cs(document.documentElement).backgroundColor,
-    cell: probe("var(--ht-color-surface-cell)"), cellActive: probe("var(--ht-color-surface-cell-active)"), accent: probe("var(--ht-color-accent-default)"),
+    cell: probe("var(--ht-color-surface-cell)"), cellQuiet: probe("var(--ht-color-surface-cell-quiet)"), accent: probe("var(--ht-color-accent-default)"),
     stillFill: cs(layer(".fixture-field-still"), "::before").backgroundColor, activeFill: cs(layer(".fixture-field-active"), "::before").backgroundColor,
     stillAnims: anims(still),
     layerVisibility: cs(layer(".fixture-field-still")).contentVisibility,
@@ -163,8 +163,8 @@ const fieldInfo = await page.evaluate(() => {
   };
 });
 if (!fieldInfo.layoutSame) problems.push("content-visibility on the field layer changes the children's layout");
-// The page's dotted grid sits behind the fields and its dots are orange/200, the same as surface/cell-active in
-// light mode, so the grid is turned off for the pixel reads: only the field and the plain page colour remain.
+// The page's dotted grid sits behind the fields, so it is turned off for the pixel reads: only the field and the
+// plain page colour remain.
 await page.evaluate(() => { document.documentElement.style.backgroundImage = "none"; });
 // content-visibility: auto skips off-screen layers (their animations do not run), so each field is scrolled into
 // view and given two frames before its animations are read.
@@ -176,15 +176,24 @@ const stillPx = await pixelsOf(".fixture-field-active");
 const framePx = await pixelsOf(".fixture-field-frame");
 const loaderPx = await pixelsOf(".fixture-loader .ht-cell-field");
 const has = (px, colour) => px.colours.some(([k]) => k === rgb(colour));
-if (!has(stillPx, fieldInfo.cellActive)) problems.push(`the active field paints no pixel in surface/cell-active (${fieldInfo.cellActive}); top colours ${stillPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
+if (!has(stillPx, fieldInfo.cell)) problems.push(`the active field paints no pixel in surface/cell (${fieldInfo.cell}); top colours ${stillPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
 if (!has(stillPx, fieldInfo.pageBg)) problems.push("the active field's gaps are not transparent (no page-colour pixels)");
 if (stillPx.colours.length > 3) problems.push(`the active field has ${stillPx.colours.length} colours; expected the cell colour and the page behind it (crisp cells, no blending)`);
-if (!has(framePx, fieldInfo.cellActive)) problems.push("the frame variant paints no pixel in surface/cell-active");
+if (!has(framePx, fieldInfo.cell)) problems.push("the frame variant paints no pixel in surface/cell");
 // the frame's centre: a 256x128 box has 40px bands, so the centre strip (y 40..88, x 40..216) must be page colour
 // only; two pixels in from the band edge, because the clip edge is anti-aliased when the box sits at a fractional offset
 { const { img } = framePx; let wrong = 0; for (let y = 43; y < 85; y++) for (let x = 43; x < 213; x++) { const i = (y * img.width + x) * 4; if (`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}` !== rgb(fieldInfo.pageBg)) wrong++; } if (wrong) problems.push(`the frame's centre has ${wrong} painted pixels; expected none`); }
 if (!has(loaderPx, fieldInfo.accent)) problems.push(`the Loader paints no pixel in accent/default (${fieldInfo.accent}); top colours ${loaderPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
-if (rgb(fieldInfo.stillFill) !== rgb(fieldInfo.cell)) problems.push(`the still field's fill is ${fieldInfo.stillFill}, expected surface/cell ${fieldInfo.cell}`);
+if (rgb(fieldInfo.stillFill) !== rgb(fieldInfo.cellQuiet)) problems.push(`the quiet field's fill is ${fieldInfo.stillFill}, expected surface/cell-quiet ${fieldInfo.cellQuiet}`);
+// the two tones paint their roles, in both themes
+const tones = async (theme) => {
+  await page.evaluate((t) => { if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); }, theme);
+  const roles = await page.evaluate(() => { const probe = (v) => { const p = document.createElement("span"); p.style.color = v; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }; return { cell: probe("var(--ht-color-surface-cell)"), quiet: probe("var(--ht-color-surface-cell-quiet)") }; });
+  const d = await pixelsOf(".fixture-field-active"), q = await pixelsOf(".fixture-field-quiet-active");
+  return { roles, defaultOk: has(d, roles.cell), quietOk: has(q, roles.quiet), distinct: rgb(roles.cell) !== rgb(roles.quiet) };
+};
+for (const theme of ["light", "dark"]) { const t = await tones(theme); if (!t.defaultOk || !t.quietOk || !t.distinct) problems.push(`${theme}: default tone paints surface/cell ${t.defaultOk}, quiet tone paints surface/cell-quiet ${t.quietOk}, roles distinct ${t.distinct}`); }
+await page.evaluate(() => document.documentElement.removeAttribute("data-theme"));
 if (!fieldInfo.activeAnims.some((a) => a.state === "running")) problems.push("the active field has no running animation");
 if (fieldInfo.stillAnims.some((a) => a.state === "running")) problems.push("the still field has a running animation; expected paused");
 if (!fieldInfo.frameAnims.some((a) => a.state === "running") || !fieldInfo.loaderAnims.some((a) => a.state === "running")) problems.push("the frame field or the Loader has no running animation");
@@ -301,4 +310,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap in both tones and both themes, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);
