@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-11-28
+
 ### Added
 - Two colour roles from Figma: `surface/cell` (`orange/100`, dark `orange/900`), cells of a still Cell
   field, with four contrast pairs (`text/primary`, `secondary`, `muted`, `link` on it; the tightest is
