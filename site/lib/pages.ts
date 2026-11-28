@@ -52,7 +52,7 @@ export type Block =
   | { kind: "live"; example: LiveId; label: string; code: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -636,6 +636,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       { when: "Content has arrived in that area", use: [{ text: "The same " }, ref("CellField"), { text: ", now still, as the text fades in" }] },
       { when: "A surface wants a quiet texture", use: [ref("CellField"), { text: ", still" }] },
       { when: "Loading must never sit behind content, or content wants a living border", use: [ref("CellField"), { text: ", frame" }] },
+      { when: "Content wants a field growing in from one side", use: [ref("CellField"), { text: ", edge" }] },
       { when: "A small wait with no area to fill", use: [{ text: "Loader", href: "/components/loader" }, { text: ", not this" }] },
       { when: "Showing how far along something is", use: [{ text: "Not this. It says something is happening, not how much." }] },
     ],
@@ -649,7 +650,8 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "The colour is a light tint of the accent. It is not a status colour and it is not elevation.",
       "Sparingly as texture: one or two fields in view, not every card.",
       "The frame holds its content: it pads its children by the band plus one empty cell (6 cells, space/700), so they sit inside the band without measuring. Below layout/breakpoint/md the band is 1 cell then 2 and the padding 4 cells (space/600). Fill has no padding.",
-      "In the frame variant the field is a whole number of cells in each direction and centred, so every side shows whole cells whatever the box size (in browsers with CSS round(); elsewhere the field fills the box). In fill, the cells tile from the top left, so a box that is not a multiple of 8px shows partial cells at its right and bottom edges; size fill fields in multiples of space/200 where the edge shows.",
+      "Edge is alive at one edge (end by default, or start, top, bottom, in logical directions): cells are full at that edge and thin out moving away from it, in three bands sharing the reach (all cells, cells at most three steps old, cells one step old), then stop. Along the inline axis the reach is a third of the box in whole cells; along the block axis it is twelve cells (space/900), since a box's height follows its content. It pads its content on the live side by the reach plus one cell. Below layout/breakpoint/md, start and end behave as top, so on a phone the field is a band above the content.",
+      "In the frame and edge variants the field is a whole number of cells in each direction (centred in the frame, flush with the live edge for an edge), so every side shows whole cells whatever the box size (in browsers with CSS round(); elsewhere the field fills the box). In fill, the cells tile from the top left, so a box that is not a multiple of 8px shows partial cells at its right and bottom edges; size fill fields in multiples of space/200 where the edge shows.",
     ],
     extra: [
       {
@@ -668,6 +670,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     examples: [
       { kind: "live", example: "cell-field-states", label: "Still, with text on it, and active beside it", code: `<CellField>…text…</CellField>\n<CellField active />` },
       { kind: "live", example: "cell-field-frame", label: "Frame: still with text in the clear centre, and active around a loading label; the frame pads its own content", code: `<CellField variant="frame" active>\n  <span className="ht-ui-small">Loading figures</span>\n</CellField>` },
+      { kind: "live", example: "cell-field-edges", label: "Edge: end (the default) and start, active; the text sits in the clear two thirds. Narrow the window and both become a band above the content", code: `<CellField variant="edge" active>…</CellField>\n<CellField variant="edge" edge="start">…</CellField>` },
       { kind: "live", example: "cell-field-frame-padding", label: "A frame box of 300 by 140, not a multiple of 8: whole cells on every side, the content inset by exactly the padding", code: `<CellField variant="frame" style={{ inlineSize: 300, blockSize: 140 }}>…</CellField>` },
       { kind: "live", example: "cell-field-sequence", label: "The sequence: active for about a second, then still as the text fades in (reload to see it again)", code: `const [arrived, setArrived] = useState(false);\n…\n<CellField active={!arrived}>\n  <div style={{ opacity: arrived ? 1 : 0 }}>…</div>\n</CellField>` },
       { kind: "live", example: "cell-field-texture", label: "As a quiet texture on a card, still", code: `<Card offset={false} style={{ position: "relative" }}>\n  <CellField as="div">…</CellField>\n</Card>` },

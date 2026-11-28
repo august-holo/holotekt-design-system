@@ -7,6 +7,18 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `CellField variant="edge"`, alive at one edge (`edge`: `end` by default, `start`, `top` or `bottom`, in
+  logical directions): cells are full at that edge and thin out in three bands sharing the reach (all cells,
+  cells at most three steps old, cells one step old), then stop. Along the inline axis the reach is a third of
+  the box in whole cells; along the block axis twelve cells (`space/900`). It pads its content on the live
+  side by the reach plus one cell. Below `layout/breakpoint/md`, start and end behave as top. Whole cells,
+  flush with the live edge. No new assets: the bands come from the same strip.
+
+### Changed
+- `CellField` renders its children inside a `.ht-cell-field__content` wrapper and its layer holds an inner
+  span, in every variant, so the structure never depends on an option; the frame's padding stays on the root.
+
 ## [0.15.0] - 2026-11-28
 
 ### Added

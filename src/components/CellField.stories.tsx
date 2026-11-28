@@ -47,3 +47,17 @@ export const Range: Story = { args: { active: true, activeColor: ["var(--ht-colo
 export const OddSizeFill: Story = { args: { active: true, style: { inlineSize: "300px", blockSize: "100px" } } };
 /** A frame box that is not a multiple of the cell: the layer is a whole number of cells and centred, so every side shows whole cells, and the padding holds the text. */
 export const OddSizeFrame: Story = { args: { variant: "frame", active: true, style: { inlineSize: "300px", blockSize: "140px", padding: undefined, minBlockSize: undefined }, children: <span className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)" }}>Inside the band</span> } };
+const edgeBox = { inlineSize: "min(100%, 600px)", minBlockSize: "calc(var(--ht-space-900) * 2)" };
+const edgeText = <span className="ht-ui-body" style={{ display: "block", padding: "var(--ht-inset-lg)" }}>The text sits in the clear two thirds; the field grows in from one edge, full there and thinning out before it stops.</span>;
+/** Edge, end (the default): alive at the end edge, three bands of falling density over a third of the box. */
+export const EdgeEnd: Story = { args: { variant: "edge", active: true, style: edgeBox, children: edgeText } };
+/** Edge, start. */
+export const EdgeStart: Story = { args: { variant: "edge", edge: "start", active: true, style: edgeBox, children: edgeText } };
+/** Edge, top: a reach of twelve cells above the content. */
+export const EdgeTop: Story = { args: { variant: "edge", edge: "top", active: true, style: edgeBox, children: edgeText } };
+/** Edge, bottom. */
+export const EdgeBottom: Story = { args: { variant: "edge", edge: "bottom", active: true, style: edgeBox, children: edgeText } };
+/** Edge, still: text may sit in the clear part of a still field. */
+export const EdgeStill: Story = { args: { variant: "edge", style: edgeBox, children: edgeText } };
+/** At phone width, start and end behave as top with a reach of twelve cells. */
+export const EdgePhone: Story = { ...EdgeEnd, globals: { viewport: { value: "phone", isRotated: false } } };

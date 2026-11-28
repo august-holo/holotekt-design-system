@@ -9,8 +9,10 @@ export const cellColorValue = (c: CellColor): string => (Array.isArray(c) ? `lin
 type CellFieldOwnProps = {
   /** Moving: the cells run in surface/cell-active. Off (default): the field stops on the frame it is on and eases to surface/cell. Turning it off is the "content has arrived" moment; the frame does not jump. */
   active?: boolean;
-  /** "fill" (default) covers the whole box. "frame" keeps the centre clear: the outer two cells follow the rule, the next three show only cells that die young, and nothing lives further in. */
-  variant?: "fill" | "frame";
+  /** "fill" (default) covers the whole box. "frame" keeps the centre clear: the outer two cells follow the rule, the next three show only cells that die young, and nothing lives further in. "edge" is alive at one edge: full there, thinning out over a third of the box, then clear; see edge. */
+  variant?: "fill" | "frame" | "edge";
+  /** For variant="edge": which edge is alive, in logical directions ("end" default, "start", "top", "bottom"). Below layout/breakpoint/md, start and end behave as top with a reach of twelve cells. */
+  edge?: "end" | "start" | "top" | "bottom";
   /** "field" (default): the tiled soup at space/200 cells. "glider": one glider on a five by five tile at space/100 cells, for the Loader. */
   pattern?: "field" | "glider";
   /** The still colour: one of the system's colour variables (var(--ht-color-…)), or a list of two to four as a range from the top left to the bottom right. Default surface/cell. The contrast pairs cover the default only; with another colour, text on a still field must reach 4.5:1 against the darkest colour in the range, which is the site's job to check. */
@@ -31,17 +33,21 @@ export type CellFieldProps = CellFieldOwnProps & Omit<ComponentPropsWithoutRef<"
  * system is built and played forward, then back; nothing is simulated in the page. Only live cells are
  * drawn, so it works on any surface. It replaces the skeleton and the shimmer, and doubles as a quiet
  * texture. Decoration: the field layer is hidden from assistive technology; a loading state also needs
- * words. The default colour is a tint of the accent, not a status colour and not elevation. The frame
- * variant pads its children so they sit inside the band, and shows whole cells on every side.
+ * words. The default colour is a tint of the accent, not a status colour and not elevation. The frame and
+ * edge variants pad their children so they sit off the cells, and show whole cells on every side.
  */
-export function CellField({ active = false, variant = "fill", pattern = "field", color, activeColor, as: Tag = "div", className, style, children, ...rest }: CellFieldProps) {
+export function CellField({ active = false, variant = "fill", edge = "end", pattern = "field", color, activeColor, as: Tag = "div", className, style, children, ...rest }: CellFieldProps) {
   const vars: Record<string, string> = {};
   if (color) vars["--ht-cell-field-color"] = cellColorValue(color);
   if (activeColor) vars["--ht-cell-field-color-active"] = cellColorValue(activeColor);
+  // The structure is the same in every variant: the field layer (with its inner span for the third band),
+  // then the content wrapper, which carries the padding that keeps children off the cells.
   return (
-    <Tag className={["ht-cell-field", variant === "frame" ? "ht-cell-field--frame" : "", className ?? ""].filter(Boolean).join(" ")} data-active={active || undefined} style={{ ...vars, ...style } as CSSProperties} {...rest}>
-      <span className="ht-cell-field__layer" data-pattern={pattern} aria-hidden="true" />
-      {children}
+    <Tag className={["ht-cell-field", variant !== "fill" ? `ht-cell-field--${variant}` : "", className ?? ""].filter(Boolean).join(" ")} data-active={active || undefined} data-edge={variant === "edge" ? edge : undefined} style={{ ...vars, ...style } as CSSProperties} {...rest}>
+      <span className="ht-cell-field__layer" data-pattern={pattern} aria-hidden="true">
+        <span className="ht-cell-field__young" />
+      </span>
+      <div className="ht-cell-field__content">{children}</div>
     </Tag>
   );
 }

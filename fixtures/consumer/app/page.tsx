@@ -50,6 +50,9 @@ export default function Page() {
         <CellField className="fixture-field-colour" color="var(--ht-color-status-working-subtle)" style={{ inlineSize: "256px", blockSize: "64px" }} />
         <CellField className="fixture-field-range" color={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} style={{ inlineSize: "256px", blockSize: "128px" }} />
         <Loader className="fixture-loader-colour" color="var(--ht-color-status-working-fill)" />
+        <CellField variant="edge" className="fixture-field-edge" style={{ inlineSize: "300px", blockSize: "200px" }}>
+          <span className="fixture-edge-text">In the clear part</span>
+        </CellField>
         <Loader className="fixture-loader" />
         <Grid className="fixture-grid">
           <Grid.Item span={8}>

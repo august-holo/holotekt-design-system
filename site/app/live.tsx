@@ -51,6 +51,16 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
       <CellField active style={fieldBox} />
     </Cluster>
   ),
+  "cell-field-edges": () => (
+    <Stack gap="lg">
+      <CellField variant="edge" active style={{ minBlockSize: "calc(var(--ht-space-900) * 2)" }}>
+        <span className="ht-ui-body" style={{ display: "block", padding: "var(--ht-inset-lg)" }}>End, active: the field grows in from the end, full there and thinning out before it stops. The text sits in the clear two thirds.</span>
+      </CellField>
+      <CellField variant="edge" edge="start" style={{ minBlockSize: "calc(var(--ht-space-900) * 2)" }}>
+        <span className="ht-ui-body" style={{ display: "block", padding: "var(--ht-inset-lg)" }}>Start, still: text may sit in the clear part of a still field.</span>
+      </CellField>
+    </Stack>
+  ),
   "cell-field-colours": () => (
     <Cluster gap="lg">
       <CellField style={fieldBox}><span className="ht-ui-body">Default</span></CellField>

@@ -101,9 +101,14 @@
   .ht-cell-field[data-active] {
     --_ht-fill: var(--ht-cell-field-color-active, var(--ht-color-surface-cell-active));
   }
+  /* The content wrapper holds the children above the field. The frame and edge variants pad it so children
+     sit off the cells; fill adds nothing. */
+  .ht-cell-field__content {
+    position: relative;
+  }
   /* The frame holds its content: padding of the band plus one empty cell (6 cells, space/700), so children sit
      inside the band without measuring. Below layout/breakpoint/md the band is 1 cell then 2 and the padding 4
-     cells (space/600). Fill has no padding. */
+     cells (space/600). */
   .ht-cell-field--frame {
     padding: var(--ht-space-700);
   }
@@ -155,8 +160,33 @@
   .ht-cell-field[data-active] .ht-cell-field__layer::after {
     animation-play-state: running;
   }
+  /* The inner span paints the third band of the edge variant (cells one step old); elsewhere it is unused. */
+  .ht-cell-field__young {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+  .ht-cell-field__young::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--_ht-fill);
+    transition: background-color var(--_ht-settle-duration) ease-out;
+    mask-image: var(--_ht-strip), var(--_ht-strip);
+    mask-mode: luminance;
+    mask-composite: subtract;
+    image-rendering: pixelated;
+    mask-repeat: repeat;
+    mask-size: var(--_ht-sheet);
+    mask-position: var(--_ht-start-young);
+    animation: var(--_ht-animation-young);
+    animation-play-state: paused;
+  }
+  .ht-cell-field[data-active] .ht-cell-field__young::before {
+    animation-play-state: running;
+  }
   /* Fill: one layer covers the box. */
-  .ht-cell-field:not(.ht-cell-field--frame) .ht-cell-field__layer::after {
+  .ht-cell-field:not(.ht-cell-field--frame):not(.ht-cell-field--edge) .ht-cell-field__layer::after {
     display: none;
   }
   /* Frame: the outer band shows the rule; the inner band shows only cells that die young (this frame minus
@@ -169,9 +199,97 @@
     mask-composite: subtract;
     clip-path: polygon(evenodd, var(--_ht-band-outer) var(--_ht-band-outer), calc(100% - var(--_ht-band-outer)) var(--_ht-band-outer), calc(100% - var(--_ht-band-outer)) calc(100% - var(--_ht-band-outer)), var(--_ht-band-outer) calc(100% - var(--_ht-band-outer)), var(--_ht-band-outer) var(--_ht-band-outer), var(--_ht-band-inner) var(--_ht-band-inner), calc(100% - var(--_ht-band-inner)) var(--_ht-band-inner), calc(100% - var(--_ht-band-inner)) calc(100% - var(--_ht-band-inner)), var(--_ht-band-inner) calc(100% - var(--_ht-band-inner)), var(--_ht-band-inner) var(--_ht-band-inner));
   }
+  /* Edge: alive at one edge. Three bands of falling density share the reach, the full band outermost: all
+     cells, then cells at most three steps old (this frame minus the frame three steps earlier), then cells one
+     step old (this frame minus the last). Along the inline axis the reach is a third of the box in whole cells;
+     along the block axis it is twelve cells (space/900), because a box's height follows its content and a third
+     of it would be circular. Below layout/breakpoint/md, start and end behave as top. The content wrapper is
+     padded on the live side by the reach plus one cell. Whole cells: the layer is a whole number of cells,
+     flush with the live edge and centred across. */
+  .ht-cell-field--edge .ht-cell-field__layer {
+    --_ht-reach: round(down, calc(100% / 3), var(--_ht-cell));
+    --_ht-b: round(down, calc(var(--_ht-reach) / 3), var(--_ht-cell));
+    --_ht-b2: calc(2 * var(--_ht-b));
+  }
+  .ht-cell-field--edge .ht-cell-field__young {
+    display: block;
+  }
+  .ht-cell-field--edge .ht-cell-field__layer::before {
+    clip-path: var(--_ht-clip-1);
+  }
+  .ht-cell-field--edge .ht-cell-field__layer::after {
+    mask-image: var(--_ht-strip), var(--_ht-strip);
+    mask-composite: subtract;
+    clip-path: var(--_ht-clip-2);
+  }
+  .ht-cell-field--edge .ht-cell-field__young::before {
+    clip-path: var(--_ht-clip-3);
+  }
+  /* The physical side for each logical edge; :dir() mirrors start and end in right-to-left pages. */
+  .ht-cell-field--edge:is([data-edge="end"]:where(:dir(ltr)), [data-edge="start"]:where(:dir(rtl))) .ht-cell-field__layer {
+    --_ht-clip-1: inset(0 0 0 calc(100% - var(--_ht-b)));
+    --_ht-clip-2: inset(0 var(--_ht-b) 0 calc(100% - var(--_ht-b2)));
+    --_ht-clip-3: inset(0 var(--_ht-b2) 0 calc(100% - var(--_ht-reach)));
+  }
+  .ht-cell-field--edge:is([data-edge="start"]:where(:dir(ltr)), [data-edge="end"]:where(:dir(rtl))) .ht-cell-field__layer {
+    --_ht-clip-1: inset(0 calc(100% - var(--_ht-b)) 0 0);
+    --_ht-clip-2: inset(0 calc(100% - var(--_ht-b2)) 0 var(--_ht-b));
+    --_ht-clip-3: inset(0 calc(100% - var(--_ht-reach)) 0 var(--_ht-b2));
+  }
+  .ht-cell-field--edge[data-edge="top"] .ht-cell-field__layer {
+    --_ht-reach: calc(12 * var(--_ht-cell));
+    --_ht-clip-1: inset(0 0 calc(100% - var(--_ht-b)) 0);
+    --_ht-clip-2: inset(var(--_ht-b) 0 calc(100% - var(--_ht-b2)) 0);
+    --_ht-clip-3: inset(var(--_ht-b2) 0 calc(100% - var(--_ht-reach)) 0);
+  }
+  .ht-cell-field--edge[data-edge="bottom"] .ht-cell-field__layer {
+    --_ht-reach: calc(12 * var(--_ht-cell));
+    --_ht-clip-1: inset(calc(100% - var(--_ht-b)) 0 0 0);
+    --_ht-clip-2: inset(calc(100% - var(--_ht-b2)) 0 var(--_ht-b) 0);
+    --_ht-clip-3: inset(calc(100% - var(--_ht-reach)) 0 var(--_ht-b2) 0);
+  }
+  /* The content stays off the cells: the reach plus one cell on the live side only. */
+  .ht-cell-field--edge[data-edge="end"] .ht-cell-field__content {
+    padding-inline-end: calc(round(down, calc(100% / 3), var(--ht-space-200)) + var(--ht-space-200));
+  }
+  .ht-cell-field--edge[data-edge="start"] .ht-cell-field__content {
+    padding-inline-start: calc(round(down, calc(100% / 3), var(--ht-space-200)) + var(--ht-space-200));
+  }
+  .ht-cell-field--edge[data-edge="top"] .ht-cell-field__content {
+    padding-block-start: calc(var(--ht-space-900) + var(--ht-space-200));
+  }
+  .ht-cell-field--edge[data-edge="bottom"] .ht-cell-field__content {
+    padding-block-end: calc(var(--ht-space-900) + var(--ht-space-200));
+  }
+  @media (max-width: 640px) {
+    .ht-cell-field--edge:is([data-edge="start"], [data-edge="end"]) .ht-cell-field__layer {
+      --_ht-reach: calc(12 * var(--_ht-cell));
+      --_ht-clip-1: inset(0 0 calc(100% - var(--_ht-b)) 0);
+      --_ht-clip-2: inset(var(--_ht-b) 0 calc(100% - var(--_ht-b2)) 0);
+      --_ht-clip-3: inset(var(--_ht-b2) 0 calc(100% - var(--_ht-reach)) 0);
+    }
+    .ht-cell-field--edge:is([data-edge="start"], [data-edge="end"]) .ht-cell-field__content {
+      padding-inline: 0;
+      padding-block-start: calc(var(--ht-space-900) + var(--ht-space-200));
+    }
+  }
+  @supports (inline-size: round(down, 100%, 8px)) {
+    .ht-cell-field--edge .ht-cell-field__layer {
+      inline-size: round(down, 100%, var(--_ht-cell));
+      block-size: round(down, 100%, var(--_ht-cell));
+    }
+    .ht-cell-field--edge[data-edge="end"] .ht-cell-field__layer { margin-block: auto; margin-inline: auto 0; }
+    .ht-cell-field--edge[data-edge="start"] .ht-cell-field__layer { margin-block: auto; margin-inline: 0 auto; }
+    .ht-cell-field--edge[data-edge="top"] .ht-cell-field__layer { margin-inline: auto; margin-block: 0 auto; }
+    .ht-cell-field--edge[data-edge="bottom"] .ht-cell-field__layer { margin-inline: auto; margin-block: auto 0; }
+    @media (max-width: 640px) {
+      .ht-cell-field--edge:is([data-edge="start"], [data-edge="end"]) .ht-cell-field__layer { margin-inline: auto; margin-block: 0 auto; }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ht-cell-field__layer::before,
-    .ht-cell-field__layer::after {
+    .ht-cell-field__layer::after,
+    .ht-cell-field__young::before {
       animation: none;
       transition: none;
     }

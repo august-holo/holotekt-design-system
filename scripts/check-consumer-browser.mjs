@@ -147,7 +147,7 @@ const fieldInfo = await page.evaluate(() => {
   const probe = (v) => { const p = document.createElement("span"); p.style.color = v; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
   const layer = (sel) => document.querySelector(sel + " .ht-cell-field__layer");
   const anims = (el) => el.getAnimations({ subtree: true }).map((a) => ({ name: a.animationName, state: a.playState }));
-  const still = document.querySelector(".fixture-field-still"), active = document.querySelector(".fixture-field-active"), frame = document.querySelector(".fixture-field-frame"), loader = document.querySelector(".fixture-loader");
+  const still = document.querySelector(".fixture-field-still"), loader = document.querySelector(".fixture-loader");
   const text = still.querySelector(".fixture-field-text");
   still.scrollIntoView({ block: "center" }); // elementFromPoint needs the field in the viewport
   return {
@@ -223,6 +223,42 @@ if (!has(colourPx, working)) problems.push(`a field with color=status/working/su
 const rangeColours = rangePx.colours.filter(([k]) => k !== rgb(fieldInfo.pageBg));
 if (rangeColours.length < 6) problems.push(`a field with a range paints ${rangeColours.length} cell colours; expected a gradient (6 or more)`);
 if (!has(loaderColourPx, workingFill)) problems.push(`a Loader with color=status/working/fill paints no pixel in it (${workingFill})`);
+// Edge: density falls away from the live edge in three bands, the area beyond the reach is clear, and the
+// content is inset by the reach plus one cell. Measured at both widths: at phone width start/end become top
+// with a reach of twelve cells; at 800px the end edge has a reach of a third of the box.
+const edgeMeasure = async () => page.evaluate(() => {
+  const f = document.querySelector(".fixture-field-edge"); f.scrollIntoView({ block: "center" });
+  const r = (el) => el.getBoundingClientRect(); const fr = r(f), lr = r(f.querySelector(".ht-cell-field__layer"));
+  const cs = getComputedStyle(f.querySelector(".ht-cell-field__content"));
+  return { box: [fr.width, fr.height], padding: { top: cs.paddingTop, right: cs.paddingRight, left: cs.paddingLeft, bottom: cs.paddingBottom }, layer: [lr.left - fr.left, lr.top - fr.top, lr.width, lr.height] };
+});
+// Thinning is checked over the whole layer with the clips removed and the surfaces shown one at a time (a
+// single band of a single frame is too few cells to compare); placement is checked with the clips on: each
+// band region holds cells, and nothing lives beyond the reach.
+const edgeThinning = async () => {
+  const cellColour = rgb(fieldInfo.cell);
+  const density = async () => { const { img } = await pixelsOf(".fixture-field-edge"); let n = 0, t = 0; for (let i = 0; i < img.data.length; i += 4) { t++; if (`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}` === cellColour) n++; } return n / t; };
+  const show = async (which) => page.addStyleTag({ content: `.fixture-field-edge .ht-cell-field__layer::before, .fixture-field-edge .ht-cell-field__layer::after, .fixture-field-edge .ht-cell-field__young::before { clip-path: none !important; display: none !important; } .fixture-field-edge ${which} { display: block !important; } .fixture-field-edge .fixture-edge-text { visibility: hidden; }` });
+  const a = await show(".ht-cell-field__layer::before"); const all = await density(); await a.evaluate((e) => e.remove());
+  const b = await show(".ht-cell-field__layer::after"); const three = await density(); await b.evaluate((e) => e.remove());
+  const c = await show(".ht-cell-field__young::before"); const one = await density(); await c.evaluate((e) => e.remove());
+  return { all, three, one };
+};
+const edgePlacement = async (axis, fromEnd, reach, band) => {
+  const { img } = await pixelsOf(".fixture-field-edge"); const cellColour = rgb(fieldInfo.cell);
+  const painted = (x0, x1, y0, y1) => { let n = 0, t = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * img.width + x) * 4; t++; if (`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}` === cellColour) n++; } return n / t; };
+  const span = axis === "x" ? img.width : img.height;
+  const seg = (a, b) => (axis === "x" ? (fromEnd ? painted(span - b, span - a, 8, img.height - 8) : painted(a, b, 8, img.height - 8)) : fromEnd ? painted(8, img.width - 8, span - b, span - a) : painted(8, img.width - 8, a, b));
+  return { band1: seg(0, band), band2: seg(band, 2 * band), band3: seg(2 * band, reach), beyond: seg(reach + 8, reach + 40) };
+};
+const thinning = await edgeThinning();
+if (!(thinning.all > thinning.three && thinning.three > thinning.one && thinning.one > 0)) problems.push(`edge: the three surfaces do not thin (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}%)`);
+// phone width (390): end behaves as top, reach 96px, bands of 32px; content padded 104px on top
+const ePhone = await edgeMeasure();
+if (ePhone.padding.top !== "104px" || ePhone.padding.right !== "0px") problems.push(`edge at phone width: content padding top ${ePhone.padding.top}, right ${ePhone.padding.right}; expected 104px (twelve cells plus one) and 0px`);
+const dPhone = await edgePlacement("y", false, 96, 32);
+if (!(dPhone.band1 > 0 && dPhone.band2 > 0 && dPhone.band3 > 0)) problems.push(`edge at phone width: a band from the top is empty (${JSON.stringify(dPhone)})`);
+if (dPhone.beyond > 0) problems.push(`edge at phone width: ${(dPhone.beyond * 100).toFixed(1)}% of the area beyond the reach is painted; expected clear`);
 // reduced motion: nothing runs
 await page.emulateMedia({ reducedMotion: "reduce" });
 const reduced = await page.evaluate(() => document.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith("ht-cell")).length);
@@ -237,6 +273,13 @@ const tablet = await page.evaluate(() => {
   const [eight] = md.children;
   return { mdHolds: !full(".fixture-grid") && r(eight).width < r(md).width, lgCollapsed: full(".fixture-grid-lg") };
 });
+// 800px: the end edge, reach a third of 300 in whole cells = 96px, bands of 32px; content padded 104px at the end
+const eWide = await edgeMeasure();
+if (eWide.padding.right !== "104px" || eWide.padding.top !== "0px") problems.push(`edge at 800px: content padding right ${eWide.padding.right}, top ${eWide.padding.top}; expected 104px (reach plus one cell) and 0px`);
+if (eWide.layer[2] % 8 || eWide.layer[3] % 8 || Math.abs(eWide.layer[0] + eWide.layer[2] - eWide.box[0]) > 0.5) problems.push(`edge at 800px: layer ${eWide.layer.join(",")} in a ${eWide.box.join("x")} box; expected whole cells flush with the end edge`);
+const dWide = await edgePlacement("x", true, 96, 32);
+if (!(dWide.band1 > 0 && dWide.band2 > 0 && dWide.band3 > 0)) problems.push(`edge at 800px: a band from the end is empty (${JSON.stringify(dWide)})`);
+if (dWide.beyond > 0) problems.push(`edge at 800px: ${(dWide.beyond * 100).toFixed(1)}% of the area beyond the reach is painted; expected clear`);
 const frameWide = await frameMeasure();
 if (frameWide.padding !== "48px" || frameWide.textInset[0] !== 48 || frameWide.textInset[1] !== 48) problems.push(`frame at 800px: padding ${frameWide.padding}, text inset ${frameWide.textInset.join("x")}; expected 48px on both`);
 if (frameWide.bandOuter !== "16px" || frameWide.bandInner !== "40px") problems.push(`frame bands at 800px are ${frameWide.bandOuter}/${frameWide.bandInner}; expected 16px/40px (2 cells, then 3)`);
@@ -258,4 +301,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);
