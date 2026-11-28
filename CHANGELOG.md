@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-11-28
+
 ### Changed
 - **Breaking: the cell colour roles.** `surface/cell` changes meaning and value: it is now the default cell
   colour, `orange/300` in light and `orange/700` in dark, decoration that no text sits on, and it is exempt
