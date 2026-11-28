@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-28
+
 ### Added
 - `Icon`, an atom: the system's first icons, arrow right and arrow left, inline SVG on a 16 by 16 grid at
   `border/width/thick` with square ends, in `currentColor`, one size (`space/400`). Beside a label it is
