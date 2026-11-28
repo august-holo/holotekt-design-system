@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { LiveId } from "@/lib/pages";
 import { AccentBar, Button, Card, CellField, Cluster, Container, Divider, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
 import { CellFieldSequence, PageOpener } from "./cell-field-sequence";
+import { PageHeader } from "../../src/patterns/PageHeader";
 import { Box } from "../../src/components/stories/box";
 import { SAMPLE_IMAGES, SAMPLE_ROWS } from "../../src/components/stories/samples";
 
@@ -48,6 +49,9 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
   "page-opener-band": () => <PageOpener layout="band" headingAs="p" />,
   "page-opener-frame": () => <PageOpener layout="frame" headingAs="p" />,
   "page-opener-edge": () => <PageOpener layout="edge" headingAs="p" />,
+  "page-header-summary": () => <PageHeader layout="summary" headingAs="p" />,
+  "page-header-field": () => <PageHeader layout="field" headingAs="p" />,
+  "page-header-title": () => <PageHeader layout="title" headingAs="p" />,
   "cell-field-states": () => (
     <Cluster gap="lg">
       <CellField style={fieldBox} />

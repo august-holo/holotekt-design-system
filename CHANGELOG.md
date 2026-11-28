@@ -7,6 +7,14 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- The Page header pattern, at `/patterns/page-header`: the quieter introduction at the top of an inner page,
+  the partner to the Page opener. The `h1` in heading/1, a still Cell field band 16 cells tall at the reading
+  width, and an optional summary Card with the offset on (a label, a note in voice/human, up to four facts),
+  gap/lg apart and straight on the page. Three live examples, a snippet, and "When to use it" rows on every
+  pattern page; the two openings point to each other and the Patterns index says which goes where. Docs only;
+  the package is unchanged.
+
 ## [0.18.0] - 2026-11-28
 
 ### Changed

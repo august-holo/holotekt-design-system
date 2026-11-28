@@ -54,7 +54,7 @@ export type Block =
   | { kind: "strip"; example: LiveId; label: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["page-opener-band", "page-opener-frame", "page-opener-edge", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-summary", "page-header-field", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -938,16 +938,22 @@ export function layoutPage(): Page {
 
 // --- patterns (guidance, not code in the package) -------------------------------------------------
 
-export const PATTERNS = ["page-opener", "content-arriving", "card-holding-a-layout"] as const;
+export const PATTERNS = ["page-opener", "page-header", "content-arriving", "card-holding-a-layout"] as const;
 export type PatternSlug = (typeof PATTERNS)[number];
 
 type PatternLayout = { name: string; when: string; example: LiveId };
-type Pattern = { title: string; role: string; layouts: PatternLayout[]; behaviour: string[]; rules: string[]; parts: Part[]; snippet: string; from?: { text: string; href: string } };
+type Pattern = { title: string; role: string; when: { when: string; use: Part[] }[]; layouts: PatternLayout[]; behaviour: string[]; rules: string[]; parts: Part[]; snippet: string; from?: { text: string; href: string } };
+const PATTERN_TITLES: Record<PatternSlug, string> = { "page-opener": "Page opener", "page-header": "Page header", "content-arriving": "Content arriving", "card-holding-a-layout": "A card holding a layout" };
+const pattern = (slug: PatternSlug): Part => ({ text: PATTERN_TITLES[slug], href: `/patterns/${slug}` });
 
 const PATTERN_INFO: Record<PatternSlug, Pattern> = {
   "page-opener": {
     title: "Page opener",
     role: "The strong introduction at the top of a landing page. Who this is and what they do, in one view.",
+    when: [
+      { when: "Opening the landing page", use: [{ text: "Page opener" }] },
+      { when: "Opening any other page", use: [pattern("page-header"), { text: ", not this" }] },
+    ],
     layouts: [
       { name: "Band", when: "A strip of field across the top, text beneath. Pick it when the intro is long, or for the safest option.", example: "page-opener-band" },
       { name: "Frame", when: "The content inside a frame of cells. Pick it when the intro is short.", example: "page-opener-frame" },
@@ -992,9 +998,66 @@ export function PageOpener() {
   );
 }`,
   },
+  "page-header": {
+    title: "Page header",
+    role: "The quieter introduction at the top of an inner page. It names the page and gives the few facts a reader needs before reading.",
+    when: [
+      { when: "Opening a case study, an article or any inner page", use: [{ text: "Page header" }] },
+      { when: "The page has facts worth stating up front", use: [{ text: "Page header with the summary card" }] },
+      { when: "A utility page (contact, legal)", use: [{ text: "Page header, title only" }] },
+      { when: "Opening the landing page", use: [pattern("page-opener"), { text: ", not this" }] },
+    ],
+    layouts: [
+      { name: "With the field and the summary", when: "The heading, the band of cells and the summary card: the label, a note in the person's own words, and up to four facts as label and value. Pick it when the page has facts worth stating before the reading starts.", example: "page-header-summary" },
+      { name: "With the field only", when: "The heading and the band. Pick it for an inner page with nothing to state up front.", example: "page-header-field" },
+      { name: "Title only", when: "The heading alone. Pick it for a utility page, where the field is left off.", example: "page-header-title" },
+    ],
+    behaviour: [
+      "The field never moves. That, the smaller heading and the missing card around it are what make this quieter than the Page opener.",
+      "It sits straight on the page, with no card around it. The parts are gap/lg apart, and the band and the summary card are capped at the reading width.",
+    ],
+    rules: [
+      "One per page, at the top.",
+      "The summary card is the only card on the page that carries the offset.",
+      "The field is decoration, in the default tone, and is left off utility pages.",
+      "The heading is the page's only h1, in heading/1; heading/display belongs to the Page opener.",
+      "At most four facts, each a label over a value.",
+    ],
+    parts: [{ text: "Cell field", href: "/components/cell-field" }, { text: " (fill, still) · " }, { text: "Card", href: "/components/card" }, { text: " (offset on) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · " }, { text: "Cluster", href: "/components/layout#cluster" }, { text: " · heading/1 · ui/label · voice/human · ui/body · layout/width/reading · gap/lg" }],
+    snippet: `import { Card, CellField, Cluster, Stack } from "holotekt-design-system/components";
+
+const reading = { maxInlineSize: "var(--ht-layout-width-reading)" };
+
+export function PageHeader({ facts }: { facts: { label: string; value: string }[] }) {
+  return (
+    <Stack gap="lg">
+      <h1 className="ht-heading-1" style={reading}>Keeping a ferry fleet on time</h1>
+      <CellField style={{ ...reading, blockSize: "calc(var(--ht-space-200) * 16)" }} />   {/* leave it off on a utility page */}
+      <Card style={reading}>                                                             {/* only when there are facts to state */}
+        <Stack gap="md">
+          <span className="ht-ui-label">Case study</span>
+          <p className="ht-voice-human">Three months beside the operations team, then a year of watching the model earn their trust.</p>
+          <Cluster gap="lg">
+            {facts.slice(0, 4).map((f) => (
+              <Stack key={f.label} gap="sm">
+                <span className="ht-ui-label">{f.label}</span>
+                <span className="ht-ui-body">{f.value}</span>
+              </Stack>
+            ))}
+          </Cluster>
+        </Stack>
+      </Card>
+    </Stack>
+  );
+}`,
+  },
   "content-arriving": {
     title: "Content arriving",
     role: "A loading area settling as its content appears: the field runs in the default tone while the content loads, then switches to the quiet tone and stops as the text fades in.",
+    when: [
+      { when: "An area of the page is waiting for its content", use: [{ text: "Content arriving" }] },
+      { when: "A whole view is loading and there is nothing to place yet", use: [{ text: "Loader", href: "/components/loader" }] },
+    ],
     layouts: [{ name: "Fill", when: "The area the content will take: the default tone, moving, then quiet and still with the content on it. Use the frame variant when the content must never sit under cells while loading.", example: "cell-field-sequence" }],
     behaviour: ["The field moves in the default tone until the content arrives, then switches to the quiet tone and stops; the content fades in over the quiet, still field. With reduced motion the field never moves."],
     rules: ["Text sits only on the quiet tone, and only once the field is still.", "A loading state also needs words or a status message; the field alone is decoration.", "Say what arrived if it matters: the content, not a spinner, is the signal."],
@@ -1011,6 +1074,10 @@ export function PageOpener() {
   "card-holding-a-layout": {
     title: "A card holding a layout",
     role: "Grouped facts side by side on one surface: a card is a container, and the layout helpers place what is inside.",
+    when: [
+      { when: "A few facts belong together and read across", use: [{ text: "A card holding a layout" }] },
+      { when: "The facts introduce the page", use: [pattern("page-header"), { text: " with the summary card" }] },
+    ],
     layouts: [{ name: "Three columns", when: "A Grid of three Stacks inside a Card, each a label over a line. Pick it for a few facts that belong together and read across.", example: "card-layouts" }],
     behaviour: ["On phones the grid collapses and the columns stack, in reading order."],
     rules: ["The card has no offset unless the group is the page's one flourish.", "Prose inside a card stays at the reading width.", "Space comes from the helpers' gaps, never from margins on the children."],
@@ -1043,6 +1110,8 @@ export function patternPage(slug: PatternSlug): Page {
     [{ text: "Role" }, { text: p.role }],
     [{ text: "Made of" }, { parts: p.parts }],
   ] });
+  page.blocks.push({ kind: "h2", text: "When to use it" });
+  page.blocks.push({ kind: "rows", columns: ["When you are…", "Use"], strongRule: true, cells: [{ basis: `calc(${READING} * 0.4)`, grow: 28 }, { basis: READING, grow: 72 }], rows: p.when.map((r) => [{ text: r.when }, { parts: r.use }]) });
   page.blocks.push({ kind: "h2", text: "Layouts and when to pick each" });
   for (const l of p.layouts) {
     page.blocks.push({ kind: "h3", text: l.name }, { kind: "p", text: l.when }, { kind: "strip", example: l.example, label: `${p.title}, ${l.name.toLowerCase()}: as it would sit on a real page` });
@@ -1073,6 +1142,7 @@ export function patternsIndexPage(): Page {
         [{ text: "Pattern or template" }, { text: "A pattern is one part of a page, described by the system. A template is a whole page layout, owned by a product. Templates and pages still belong to products." }],
       ] },
       { kind: "h2", text: "The patterns" },
+      { kind: "p", text: "Two of them open pages: the Page opener for the landing page, the Page header for every other page." },
       { kind: "index", rows: PATTERNS.map((slug) => ({ title: PATTERN_INFO[slug].title, line: PATTERN_INFO[slug].role, href: `/patterns/${slug}` })) },
     ],
   };
