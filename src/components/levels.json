@@ -5,7 +5,7 @@
       "id": "atom",
       "name": "Atom",
       "plural": "Atoms",
-      "rule": "Uses no other component. Built from tokens only."
+      "rule": "Uses no other component. Built from tokens only. The one exception is Icon, which an atom may carry as part of its label."
     },
     {
       "id": "molecule",
@@ -50,6 +50,23 @@
       "madeOf": [],
       "summary": "A rule that separates content."
     },
+    "Icon": {
+      "level": "atom",
+      "title": "Icon",
+      "slug": "icon",
+      "madeOf": [],
+      "summary": "A small drawn symbol. The set starts with the arrow.",
+      "partOfAtoms": true
+    },
+    "NavLink": {
+      "level": "atom",
+      "title": "Nav link",
+      "slug": "nav-link",
+      "madeOf": [
+        "Icon"
+      ],
+      "summary": "A link that takes you somewhere else: back, forward, or to another page."
+    },
     "Thumbnail": {
       "level": "atom",
       "title": "Thumbnail",
@@ -65,6 +82,15 @@
         "Thumbnail"
       ],
       "summary": "One item in a list of work: thumbnail, title, summary."
+    },
+    "Pager": {
+      "level": "molecule",
+      "title": "Pager",
+      "slug": "pager",
+      "madeOf": [
+        "NavLink"
+      ],
+      "summary": "Previous and next, for moving through a series."
     },
     "ThumbnailList": {
       "level": "organism",

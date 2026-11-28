@@ -7,6 +7,26 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `Icon`, an atom: the system's first icons, arrow right and arrow left, inline SVG on a 16 by 16 grid at
+  `border/width/thick` with square ends, in `currentColor`, one size (`space/400`). Beside a label it is
+  `decorative` and hidden; on its own it needs a `label`, and the type requires one or the other. No icon
+  library; that is a later design session. Icon is the one component another atom may carry, as part of
+  its label.
+- `NavLink`, an atom made of Icon: a link that goes somewhere, `ui/body` in `text/link` with no underline
+  at rest, hover in `text/link-hover` underlined, `current` underlined with `aria-current`, the focus ring
+  outside; an optional arrow before (back) or after (forward), never both; `href`, `linkComponent`,
+  `onClick` and the other anchor attributes as on `Button`.
+- `Pager`, a molecule made of Nav link: previous at the start and next at the end, each a `ui/label` in
+  `text/muted` over a Nav link with the title of where it goes; either side may be absent; on phones they
+  stack, next first. No card, no button, no offset.
+- The Card page says a Card is a container that may hold the layout helpers, with a Grid of three Stacks
+  inside a Card as the example, and that prose inside a card is capped at the reading width.
+
+### Changed
+- The Typography page points navigation links at Nav link. The docs site's own previous and next links are
+  the Pager.
+
 ## [0.12.0] - 2026-11-28
 
 ### Changed

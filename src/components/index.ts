@@ -7,6 +7,9 @@ export { Thumbnail, type ThumbnailProps } from "./Thumbnail";
 export { ThumbnailRow, type ThumbnailRowProps } from "./ThumbnailRow";
 export { ThumbnailList, type ThumbnailListProps } from "./ThumbnailList";
 export { Divider, type DividerProps } from "./Divider";
+export { Icon, type IconProps, type IconName } from "./Icon";
+export { NavLink, type NavLinkProps } from "./NavLink";
+export { Pager, type PagerProps, type PagerSide } from "./Pager";
 // Layout helpers: no look of their own; space from the parent's gap; only the named steps.
 export { Container, type ContainerProps } from "./Container";
 export { Stack, type StackProps } from "./Stack";

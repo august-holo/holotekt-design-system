@@ -103,7 +103,8 @@ and is not committed. Read it at the start of a session and follow its instructi
   `components.css` that the build checks against the breakpoint tokens. The docs site's own pages are built
   from them.
 - **Atomic levels.** Every component has a level in `src/components/levels.json`, the one place the build, the
-  stories (`Atoms/Card`) and the site read it from. Atom: uses no other component, built from tokens only.
+  stories (`Atoms/Card`) and the site read it from. Atom: uses no other component, built from tokens only, with
+  one exception: `Icon` (`partOfAtoms` in the registry) may be carried by another atom as part of its label.
   Molecule: a few atoms working as one unit. Organism: a self-contained section of a page, built from molecules
   and atoms. Templates and pages belong to each product, not here. A component may import only siblings from a
   lower level, and only the ones `levels.json` lists under `madeOf`; the component build fails otherwise. Build

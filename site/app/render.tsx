@@ -6,7 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Block, Cell, Page, Part } from "@/lib/pages";
 import { Live } from "./live";
-import { Section, Stack } from "../../src/components";
+import { Pager, Section, Stack } from "../../src/components";
 import styles from "./render.module.css";
 
 // Storybook is a separate static app under /storybook/: a plain link, not a Next route.
@@ -248,12 +248,7 @@ function BlockView({ block }: { block: Block }) {
         </details>
       );
     case "pager":
-      return (
-        <nav className={`ht-ui-small ${styles.pager}`} aria-label="Previous and next foundation">
-          <span>{block.prev && <Link href={block.prev.href}>{block.prev.text}</Link>}</span>
-          <span>{block.next && <Link href={block.next.href}>{block.next.text}</Link>}</span>
-        </nav>
-      );
+      return <Pager previous={block.prev && { href: block.prev.href, title: block.prev.text }} next={block.next && { href: block.next.href, title: block.next.text }} aria-label="Previous and next page" />;
     case "live":
       return (
         <figure className={styles.figure}>

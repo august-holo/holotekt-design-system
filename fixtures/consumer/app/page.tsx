@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AccentBar, Button, Card, Cluster, Container, Divider, Grid, Section, Stack } from "holotekt-design-system/components";
+import { AccentBar, Button, Card, Cluster, Container, Divider, Grid, NavLink, Pager, Section, Stack } from "holotekt-design-system/components";
 import { Rows } from "./rows";
 
 export default function Page() {
@@ -17,6 +17,19 @@ export default function Page() {
             <span>The same card without the offset.</span>
           </Card>
           <Divider weight="strong" />
+          <Cluster gap="lg" className="fixture-nav">
+            <NavLink href="/work" arrow="before" linkComponent={Link}>
+              All work
+            </NavLink>
+            <NavLink href="/" current>
+              Home
+            </NavLink>
+          </Cluster>
+          <Pager
+            previous={{ href: "/one", title: "One piece of work", linkComponent: Link }}
+            next={{ href: "/two", title: "Another piece of work", linkComponent: Link }}
+            className="fixture-pager"
+          />
           <Cluster gap="md">
             <Button>Do the thing</Button>
             <Button kind="secondary" href="/two" linkComponent={Link}>

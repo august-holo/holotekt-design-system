@@ -103,8 +103,10 @@ for (const file of files) {
     if (!tierOf(reg)) levelProblems.push(`${name}: unknown level or group (${reg.level ?? reg.group})`);
     // Layout helpers are a group, not a level: any level may use them, and they may use only atoms and other helpers.
     const isLayout = (r) => r.group === "layout";
-    const allowed = (user, used) => (isLayout(used) ? true : isLayout(user) ? used.level === "atom" : rank[used.level] < rank[user.level]);
-    const why = (user) => (isLayout(user) ? "a layout helper may use only atoms and other helpers" : "a component may only use levels below its own, or a layout helper");
+    // The one exception among atoms: Icon (partOfAtoms in levels.json) may be carried by another atom as part
+    // of its label, as Nav link does.
+    const allowed = (user, used) => (isLayout(used) ? true : isLayout(user) ? used.level === "atom" : used.partOfAtoms && user.level === "atom" ? true : rank[used.level] < rank[user.level]);
+    const why = (user) => (isLayout(user) ? "a layout helper may use only atoms and other helpers" : "a component may only use levels below its own, a layout helper, or (for an atom) Icon");
     for (const imp of imports) {
       const other = registry.components[imp];
       if (!other) { levelProblems.push(`${name} imports ${imp}, which is not in levels.json`); continue; }
@@ -126,7 +128,8 @@ for (const c of components) {
   if (!fs.existsSync(storiesFile)) { levelProblems.push(`${c.name} has no stories file (${c.name}.stories.tsx)`); continue; }
   const tier = tierOf(c);
   const expected = tier ? `${tier.plural}/${c.title}` : "";
-  const m = fs.readFileSync(storiesFile, "utf8").match(/\btitle:\s*["'`]([^"'`]+)["'`]/);
+  // The meta's own title: the first "title:" after "const meta = {", not one inside some args.
+  const m = fs.readFileSync(storiesFile, "utf8").match(/const meta = \{\s*\n\s*title:\s*["'`]([^"'`]+)["'`]/);
   if (!m) levelProblems.push(`${c.name}.stories.tsx has no literal title; expected "${expected}"`);
   else if (m[1] !== expected) levelProblems.push(`${c.name}.stories.tsx title is "${m[1]}"; levels.json says "${expected}"`);
 }
@@ -142,6 +145,9 @@ if (levelProblems.length) {
 
 // 4. Tokens used, from the CSS, attributed to the component whose class is the selector's subject.
 const byClass = [
+  ["ht-nav-link", "NavLink"],
+  ["ht-pager", "Pager"],
+  ["ht-icon", "Icon"],
   ["ht-container", "Container"],
   ["ht-stack", "Stack"],
   ["ht-cluster", "Cluster"],

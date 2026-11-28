@@ -107,6 +107,28 @@ if (Math.abs(helpers.sectionsGap - 48) > 0.5) problems.push(`two Sections in a s
 if (helpers.readingPadding !== "0px" || Math.abs(helpers.readingEdge - 16) > 0.5) problems.push(`a reading Container nested in the page Container has padding ${helpers.readingPadding} and sits ${helpers.readingEdge}px from the page edge; expected 0px and 16px (one margin)`);
 if (!helpers.gridLgFullWidth) problems.push("Grid collapse=\"lg\" items do not take the full width at phone width");
 if (helpers.headingTag !== "H3" || helpers.headingSize !== helpers.heading2Size) problems.push(`Section heading is ${helpers.headingTag} at ${helpers.headingSize}; expected H3 at ${helpers.heading2Size} (heading/2 at this width)`);
+// Navigation at phone width: the arrow is hidden from assistive technology, the current link is marked,
+// and the pager stacks with next first.
+const navigation = await page.evaluate(() => {
+  const r = (el) => el.getBoundingClientRect();
+  const back = document.querySelector('.fixture-nav a[href="/work"]');
+  const icon = back.querySelector("svg");
+  const current = document.querySelector('.fixture-nav a[href="/"]');
+  const pager = document.querySelector(".fixture-pager");
+  const prev = pager.querySelector(".ht-pager__side--previous"), next = pager.querySelector(".ht-pager__side--next");
+  return {
+    iconHidden: icon?.getAttribute("aria-hidden") === "true",
+    iconStroke: icon && getComputedStyle(icon).stroke === getComputedStyle(back).color,
+    currentMarked: current.getAttribute("aria-current") === "page" && getComputedStyle(current).textDecorationLine.includes("underline"),
+    nextFirstOnPhone: r(next).top < r(prev).top,
+    pagerLinks: pager.querySelectorAll("a[href]").length,
+  };
+});
+if (!navigation.iconHidden) problems.push("the NavLink arrow is not hidden from assistive technology");
+if (!navigation.iconStroke) problems.push("the NavLink arrow does not take the link's colour");
+if (!navigation.currentMarked) problems.push("the current NavLink is not marked aria-current and underlined");
+if (!navigation.nextFirstOnPhone) problems.push("the Pager does not stack next-first at phone width");
+if (navigation.pagerLinks !== 2) problems.push(`the Pager rendered ${navigation.pagerLinks} links through Next Link; expected 2`);
 await page.setViewportSize({ width: 800, height: 900 });
 const tablet = await page.evaluate(() => {
   const r = (el) => el.getBoundingClientRect();
@@ -133,4 +155,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones`);

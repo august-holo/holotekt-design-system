@@ -83,6 +83,93 @@
     cursor: not-allowed;
   }
 
+  /* --- Icon ------------------------------------------------------------------------------------ */
+  /* The text's colour, the thick border weight, square ends, one size. */
+  .ht-icon {
+    display: inline-block;
+    inline-size: var(--ht-space-400);
+    block-size: var(--ht-space-400);
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--ht-border-width-thick);
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    vertical-align: middle;
+  }
+
+  /* --- NavLink --------------------------------------------------------------------------------- */
+  .ht-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ht-gap-sm);
+    padding-block: var(--ht-space-50);
+    color: var(--ht-color-text-link);
+    font-family: var(--ht-ui-body-font-family);
+    font-size: var(--ht-ui-body-font-size);
+    font-weight: var(--ht-ui-body-font-weight);
+    line-height: var(--ht-ui-body-line-height);
+    letter-spacing: var(--ht-ui-body-letter-spacing);
+    text-transform: var(--ht-ui-body-text-transform);
+    text-decoration: none;
+  }
+  .ht-nav-link:is(:hover, [data-ht-state="hover"]) {
+    color: var(--ht-color-text-link-hover);
+    text-decoration: underline;
+  }
+  .ht-nav-link[aria-current="page"] {
+    text-decoration: underline;
+  }
+  .ht-nav-link:is(:focus-visible, [data-ht-state="focus"]) {
+    outline: var(--ht-border-width-thick) solid var(--ht-color-border-focus);
+    outline-offset: var(--ht-border-width-thick);
+  }
+
+  /* --- Pager ----------------------------------------------------------------------------------- */
+  /* Previous at the start, next at the end; a missing side leaves the other in place. */
+  .ht-pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--ht-gap-lg);
+  }
+  .ht-pager__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-space-100);
+  }
+  .ht-pager__side--previous {
+    align-items: flex-start;
+    margin-inline-end: auto;
+  }
+  .ht-pager__side--next {
+    align-items: flex-end;
+    text-align: end;
+    margin-inline-start: auto;
+  }
+  .ht-pager__eyebrow {
+    color: var(--ht-color-text-muted);
+    font-family: var(--ht-ui-label-font-family);
+    font-size: var(--ht-ui-label-font-size);
+    font-weight: var(--ht-ui-label-font-weight);
+    line-height: var(--ht-ui-label-line-height);
+    letter-spacing: var(--ht-ui-label-letter-spacing);
+    text-transform: var(--ht-ui-label-text-transform);
+  }
+  /* On phones they stack, next first. 640 is layout/breakpoint/md, checked by the build. */
+  @media (max-width: 640px) {
+    .ht-pager {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+    .ht-pager__side--previous,
+    .ht-pager__side--next {
+      align-items: flex-start;
+      text-align: start;
+      margin-inline: 0;
+    }
+  }
+
   /* --- Card ------------------------------------------------------------------------------------ */
   /* The outer box reserves room for the offset (right and bottom, by decoration/card-offset) so the
      layout box and the visual box are the same; a consumer never adds the offset to a gap. The surface

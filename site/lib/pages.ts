@@ -52,7 +52,7 @@ export type Block =
   | { kind: "live"; example: LiveId; label: string; code: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -379,7 +379,7 @@ function typographySamples(data: TokenData): Block[] {
     { kind: "md", markdown: "## A heading inside prose\n\nA paragraph set in reading/body, the long-form face. It runs to the reading width and no further, with the paragraph gap from the scale. A [link inside text](/foundations/typography) keeps the surrounding style, takes text/link and is underlined.\n\n### A smaller heading\n\n- A list item, indented by space/500\n- Another, with the small gap between items\n\n> A quotation in text/secondary behind a divider rule." },
     { kind: "h3", text: "Links" },
     { kind: "list", items: [
-      "Navigation links use ui/small.",
+      "Navigation links (back, forward, header and footer links) are the Nav link component: ui/body in text/link, no underline at rest. See /components/nav-link.",
       "A link inside text keeps its surrounding style, takes text/link (text/link-hover while hovered), and is underlined.",
     ] },
   ];
@@ -474,7 +474,7 @@ export function foundationPage(kind: Foundation): Page {
   const next = i < FOUNDATIONS.length - 1 ? FOUNDATIONS[i + 1] : undefined;
   page.blocks.push({ kind: "h2", text: "Scenarios and roles" }, scenarioTable(kind), ...samples);
   page.blocks.push({ kind: "details", id: "reference", summary: "Every token, with its value", blocks: reference });
-  page.blocks.push({ kind: "pager", prev: prev && { text: `← ${foundationTitle(prev)}`, href: `/foundations/${prev}` }, next: next && { text: `${foundationTitle(next)} →`, href: `/foundations/${next}` } });
+  page.blocks.push({ kind: "pager", prev: prev && { text: foundationTitle(prev), href: `/foundations/${prev}` }, next: next && { text: foundationTitle(next), href: `/foundations/${next}` } });
   return page;
 }
 
@@ -506,7 +506,7 @@ export function homePage(): Page {
 // Levels, parts and summaries come from src/components/levels.json through dist/components.json;
 // the when-to-use rows, rules and examples mirror each component's Figma sheet.
 
-export const COMPONENT_PAGES = ["accent-bar", "button", "card", "divider", "thumbnail", "thumbnail-row", "thumbnail-list"] as const;
+export const COMPONENT_PAGES = ["accent-bar", "button", "card", "divider", "icon", "nav-link", "thumbnail", "pager", "thumbnail-row", "thumbnail-list"] as const;
 export type ComponentSlug = (typeof COMPONENT_PAGES)[number];
 
 type WhenRow = { when: string; use: Part[] };
@@ -565,11 +565,69 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "Use the offset sparingly: a few per page.",
       "The card reserves room for its own offset on the right and bottom, so its layout box and its visual box are the same. Never add the offset to a gap. With the offset off, nothing is reserved.",
       "The content lives in an inner .ht-card__surface, present with the offset on or off; className and the attributes go on the outer element.",
+      "A card is a container: it may hold layout helpers (Stack, Grid, Cluster) and other components. Its content is stacked at gap/sm by default; put a helper inside for anything else.",
+      "Prose inside a card should be capped at the reading width (.ht-prose does this itself), so the measure and the card agree; a full-width card of long text is mostly empty.",
     ],
     examples: [
       { kind: "live", example: "card-offset-on", label: "Offset on, the default: border/strong and the hard orange offset", code: `<Card>\n  <span className="ht-ui-label">Label</span>\n  <span className="ht-voice-human">A note in a person’s own words sits here.</span>\n</Card>` },
       { kind: "live", example: "card-offset-off", label: "Offset off: a plain raised surface, no border, depth by tone alone", code: `<Card offset={false}>…</Card>` },
       { kind: "live", example: "alignment-guide", label: "Under a heading, with a guide line on the content edge: the offset stays inside the card's box, and the list's first thumbnail lines up with the heading", code: `<h2>Selected work</h2>\n<Card>…</Card>\n<ThumbnailList>…</ThumbnailList>` },
+      { kind: "live", example: "card-layouts", label: "A card holding a Grid of three Stacks: the card is a container, the helpers place what is inside", code: `<Card offset={false}>\n  <Grid>\n    {columns.map((c) => (\n      <Grid.Item key={c.title} span={4}>\n        <Stack gap="sm">\n          <span className="ht-ui-label">{c.title}</span>\n          <span className="ht-ui-body">{c.text}</span>\n        </Stack>\n      </Grid.Item>\n    ))}\n  </Grid>\n</Card>` },
+    ],
+  },
+  icon: {
+    when: [
+      { when: "Showing direction on a link: forward, back", use: [ref("Icon"), { text: ", the arrow, inside a " }, { text: "Nav link", href: "/components/nav-link" }] },
+      { when: "Decorating a heading or paragraph", use: [{ text: "Nothing. Icons carry meaning or are left out." }] },
+    ],
+    rules: [
+      "Drawn on a 16 by 16 grid, with the thick border weight (2) and square ends, so icons match the system’s lines.",
+      "An icon takes the color of the text beside it. It has no color of its own.",
+      "An icon beside a label is decoration and hidden from screen readers (decorative). An icon on its own needs a text name (label); the type requires one or the other.",
+      "One size for now: 16 (space/400).",
+      "New icons are drawn to these rules. Whether to adopt a full icon set is a decision for the Icons session; do not add an icon library.",
+    ],
+    examples: [
+      { kind: "live", example: "icon-arrows", label: "The two arrows on their own, each with its text name, in text/primary and text/secondary", code: `<Icon name="arrow-right" label="Next" />\n<Icon name="arrow-left" label="Previous" />` },
+      { kind: "live", example: "icon-beside-label", label: "Beside a label: decorative, hidden from assistive technology, in the text's colour", code: `<span>Next piece <Icon name="arrow-right" decorative /></span>` },
+    ],
+  },
+  "nav-link": {
+    when: [
+      { when: "Going back to a list or parent page", use: [ref("NavLink"), { text: ", arrow before" }] },
+      { when: "Going on to the next thing", use: [ref("NavLink"), { text: ", arrow after" }] },
+      { when: "Linking to another page from a header or footer", use: [ref("NavLink"), { text: ", no arrow" }] },
+      { when: "Linking inside a sentence", use: [{ text: "An ordinary text link, underlined" }] },
+      { when: "Offering the main action of a view", use: [{ text: "Button", href: "/components/button" }, { text: ", not this" }] },
+    ],
+    rules: [
+      "The link color, with no underline at rest. Its place on the page and its arrow show that it is a link.",
+      "Hover: a darker link color and an underline.",
+      "Current page: underlined, and marked as current for screen readers (aria-current).",
+      "Focus: the focus ring, thick, outside the link.",
+      "The arrow shows direction: before the label for back, after it for forward. Never both.",
+      "The label says where it goes. “All work”, not “Back”.",
+      "Not a button. A button does something or is the main action; a nav link goes somewhere.",
+    ],
+    examples: [
+      { kind: "live", example: "nav-link-states", label: "At rest, hovered, focused and current", code: `<NavLink href="/work">All work</NavLink>\n<NavLink href="/work" current>Work</NavLink>` },
+      { kind: "live", example: "nav-link-arrows", label: "Arrow before for back, arrow after for forward, through your router's link", code: `import Link from "next/link";\n\n<NavLink href="/work" arrow="before" linkComponent={Link}>All work</NavLink>\n<NavLink href="/work/flows" arrow="after" linkComponent={Link}>Designing end-to-end user flows</NavLink>` },
+    ],
+  },
+  pager: {
+    when: [
+      { when: "Moving between parts of a series, such as case studies", use: [ref("Pager")] },
+      { when: "Sending the reader back to the list", use: [{ text: "Nav link", href: "/components/nav-link" }, { text: " with the arrow before, not this" }] },
+    ],
+    rules: [
+      "Previous sits at the start, next at the end. On a phone they stack, next first.",
+      "Each shows the title of where it goes, under a small “Previous” or “Next”.",
+      "At the first or last item, the missing side is simply left out. The other stays on its own side.",
+      "It is navigation, not a call to action: no card, no button, no offset.",
+    ],
+    examples: [
+      { kind: "live", example: "pager-both", label: "Both sides", code: `<Pager\n  previous={{ href: "/work/evidence", title: "Building an evidence-based design foundation", linkComponent: Link }}\n  next={{ href: "/work/flows", title: "Designing end-to-end user flows", linkComponent: Link }}\n/>` },
+      { kind: "live", example: "pager-sides", label: "At the last item (previous only) and at the first (next only): each keeps its side", code: `<Pager previous={{ href: "/work/evidence", title: "…" }} />\n<Pager next={{ href: "/work/flows", title: "…" }} />` },
     ],
   },
   divider: {
@@ -721,7 +779,7 @@ export function componentPage(slug: ComponentSlug): Page {
   page.blocks.push({ kind: "h2", text: "Tokens it uses" }, { kind: "p", text: "Only existing tokens. If a component needs a value that is not a token, the token comes first. The build fails on a variable that is not a published token.", muted: true }, ...tokensUsed(data, c));
   page.blocks.push({ kind: "h2", text: "Import" }, ...importBlock([c.name, ...c.madeOf.filter((n) => doc.examples[0].code.includes(`<${n}`))], doc.examples[0].code));
   page.blocks.push({ kind: "links", items: [{ text: `${c.title} stories in Storybook →`, href: `/storybook/?path=/docs/${storyDocsId(c)}`, note: "every state, both themes, accessibility checks" }] });
-  page.blocks.push({ kind: "pager", prev: prev && { text: `← ${componentTitle(prev)}`, href: `/components/${prev}` }, next: next && { text: `${componentTitle(next)} →`, href: `/components/${next}` } });
+  page.blocks.push({ kind: "pager", prev: prev && { text: componentTitle(prev), href: `/components/${prev}` }, next: next && { text: componentTitle(next), href: `/components/${next}` } });
   return page;
 }
 
@@ -1091,7 +1149,7 @@ function blockMarkdown(b: Block, out: string[]) {
       for (const item of b.blocks) blockMarkdown(item, out);
       break;
     case "pager":
-      out.push([b.prev && `[${b.prev.text}](${abs(b.prev.href)})`, b.next && `[${b.next.text}](${abs(b.next.href)})`].filter(Boolean).join(" · "), "");
+      out.push([b.prev && `Previous: [${b.prev.text}](${abs(b.prev.href)})`, b.next && `Next: [${b.next.text}](${abs(b.next.href)})`].filter(Boolean).join(" · "), "");
       break;
     case "live":
       out.push(`*Example: ${b.label}.*`, "", "```tsx", b.code, "```", "");

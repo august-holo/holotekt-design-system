@@ -3,7 +3,7 @@
 // can describe each example without rendering it.
 import type { ReactNode } from "react";
 import type { LiveId } from "@/lib/pages";
-import { AccentBar, Button, Card, Cluster, Container, Divider, Grid, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
+import { AccentBar, Button, Card, Cluster, Container, Divider, Grid, Icon, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
 import { Box } from "../../src/components/stories/box";
 import { SAMPLE_IMAGES, SAMPLE_ROWS } from "../../src/components/stories/samples";
 
@@ -32,7 +32,62 @@ const buttonRow = (kind: "primary" | "secondary") => (
   </div>
 );
 
+const pagerPrevious = { href: "#evidence", title: "Building an evidence-based design foundation" };
+const pagerNext = { href: "#flows", title: "Designing end-to-end user flows" };
+const columns = [
+  { title: "Problem", text: "Users abandoned the product mid-session at one point." },
+  { title: "Approach", text: "A novel interaction at that point, tested in two rounds." },
+  { title: "Result", text: "Shipped; abandonment at that step fell by a third." },
+];
+
 export const LIVE: Record<LiveId, () => ReactNode> = {
+  "icon-arrows": () => (
+    <Cluster gap="lg">
+      <span style={{ color: "var(--ht-color-text-primary)" }}><Icon name="arrow-right" label="Next" /></span>
+      <span style={{ color: "var(--ht-color-text-primary)" }}><Icon name="arrow-left" label="Previous" /></span>
+      <span style={{ color: "var(--ht-color-text-secondary)" }}><Icon name="arrow-right" label="Next, in the secondary text colour" /></span>
+    </Cluster>
+  ),
+  "icon-beside-label": () => (
+    <span className="ht-ui-body" style={{ display: "inline-flex", alignItems: "center", gap: "var(--ht-gap-sm)", color: "var(--ht-color-text-secondary)" }}>
+      Next piece <Icon name="arrow-right" decorative />
+    </span>
+  ),
+  "nav-link-states": () => (
+    <Cluster gap="lg">
+      <NavLink href="#work">All work</NavLink>
+      <NavLink href="#work" state="hover">All work (hovered)</NavLink>
+      <NavLink href="#work" state="focus">All work (focused)</NavLink>
+      <NavLink href="#work" current>Work (current)</NavLink>
+    </Cluster>
+  ),
+  "nav-link-arrows": () => (
+    <Cluster gap="lg">
+      <NavLink href="#work" arrow="before">All work</NavLink>
+      <NavLink href="#flows" arrow="after">Designing end-to-end user flows</NavLink>
+    </Cluster>
+  ),
+  "pager-both": () => <Pager previous={pagerPrevious} next={pagerNext} />,
+  "pager-sides": () => (
+    <Stack gap="lg">
+      <Pager previous={pagerPrevious} aria-label="Previous only" />
+      <Pager next={pagerNext} aria-label="Next only" />
+    </Stack>
+  ),
+  "card-layouts": () => (
+    <Card offset={false}>
+      <Grid>
+        {columns.map((c) => (
+          <Grid.Item key={c.title} span={4}>
+            <Stack gap="sm">
+              <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>{c.title}</span>
+              <span className="ht-ui-body">{c.text}</span>
+            </Stack>
+          </Grid.Item>
+        ))}
+      </Grid>
+    </Card>
+  ),
   "layout-container": () => (
     <Container>
       <Stack gap="md">
