@@ -7,6 +7,17 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Changed
+- **The Page opener pattern changed shape.** Band, frame and edge are gone. One layout: a Back panel that
+  runs off the page's start edge and stops 26 cells short of the container's end, two bands of cells at the
+  container width (16 cells tall, 8 on phones) crossing its end edge, and between them the label, the
+  page's h1 in heading/display and the intro in reading/body, aligned space/700 inside the container. Both
+  bands move for about a second, then stop. The snippet is the component plus ordinary CSS; nothing was
+  added to the package.
+- Patterns are shown on whole pages: every pattern page has an "In a page" example at the real page
+  container with the Top bar, the pattern, what follows and the Footer bar; the Page opener also has a
+  phone-width example. The Patterns index says to judge a pattern on the page, not alone. Docs only.
+
 ## [0.20.0] - 2026-11-28
 
 ### Added

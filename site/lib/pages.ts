@@ -51,10 +51,10 @@ export type Block =
   /** A real component rendered by app/live.tsx; the code is what a consumer writes for it. */
   | { kind: "live"; example: LiveId; label: string; code: string }
   /** A pattern example on a full-width strip of the page background, centred, with wide margins. */
-  | { kind: "strip"; example: LiveId; label: string }
+  | { kind: "strip"; example: LiveId; label: string; wide?: boolean }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-pattern", "page-opener-in-page", "page-opener-phone", "page-header-in-page", "content-arriving-in-page", "card-layout-in-page", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -1033,7 +1033,7 @@ export const PATTERNS = ["page-opener", "page-header", "content-arriving", "card
 export type PatternSlug = (typeof PATTERNS)[number];
 
 type PatternLayout = { name: string; when: string; example: LiveId };
-type Pattern = { title: string; role: string; when: { when: string; use: Part[] }[]; layouts: PatternLayout[]; behaviour: string[]; rules: string[]; parts: Part[]; snippet: string; from?: { text: string; href: string } };
+type Pattern = { title: string; role: string; when: { when: string; use: Part[] }[]; layouts: PatternLayout[]; inPage: { example: LiveId; when: string }; phone?: { example: LiveId; when: string }; behaviour: string[]; rules: string[]; parts: Part[]; snippet: string; from?: { text: string; href: string } };
 const PATTERN_TITLES: Record<PatternSlug, string> = { "page-opener": "Page opener", "page-header": "Page header", "content-arriving": "Content arriving", "card-holding-a-layout": "A card holding a layout" };
 const pattern = (slug: PatternSlug): Part => ({ text: PATTERN_TITLES[slug], href: `/patterns/${slug}` });
 
@@ -1042,29 +1042,33 @@ const PATTERN_INFO: Record<PatternSlug, Pattern> = {
     title: "Page opener",
     role: "The strong introduction at the top of a landing page. Who this is and what they do, in one view.",
     when: [
-      { when: "Opening the landing page", use: [{ text: "Page opener" }] },
-      { when: "Opening any other page", use: [pattern("page-header"), { text: ", not this" }] },
+      { when: "Opening a landing page: who this is and what they do", use: [{ text: "Page opener" }] },
+      { when: "Opening any other page (a case study, an article)", use: [pattern("page-header"), { text: ", not this" }] },
+      { when: "Introducing a section further down the page", use: [{ text: "Section", href: "/components/layout#section" }, { text: ", not this" }] },
     ],
     layouts: [
-      { name: "Band", when: "A strip of field across the top, text beneath. Pick it when the intro is long, or for the safest option.", example: "page-opener-band" },
-      { name: "Frame", when: "The content inside a frame of cells. Pick it when the intro is short.", example: "page-opener-frame" },
-      { name: "Edge", when: "The field grows in from one side and thins out before the text. The most expressive. On phones it becomes the band by itself.", example: "page-opener-edge" },
+      { name: "The pattern", when: "A Back panel that runs off the start edge of the page with no margin and stops 26 cells (208px) short of the container's end; two bands of cells at the container width, 16 cells tall, one above the text and one below, so they cross the panel's end edge onto the page; between them the label, the page's h1 and the intro.", example: "page-opener-pattern" },
     ],
+    inPage: { example: "page-opener-in-page", when: "On a landing page with the Top bar, the next section and the Footer bar, at normal spacing. Judge it here, not alone." },
+    phone: { example: "page-opener-phone", when: "At 390 wide the shape is kept, smaller: the panel still runs off the start edge and stops 3 cells (24px) short of the container, the bands are 8 cells tall and cross its edge, text is inset space/400. Both bands stay. Shown in a 390px box with the phone values applied; a real phone gets them from the media query. A long intro makes the opener taller than a phone screen, which is the site's content to manage." },
     behaviour: [
-      "The field is active for about one second after the page loads, then still. With reduced motion it is still from the start.",
-      "The one-second timing is a few lines in the product (in the snippet). Nothing is added to the package for it.",
+      "Both bands are active for about one second after the page loads, then still. With reduced motion they are still from the start.",
+      "The misregistration is deliberate: only the cells cross the panel's edge. The panel is a Back panel, part of the page's own plane, so the page's dots run over it; it is not a Card: no offset, no border.",
+      "Text sits on the panel, never on cells, aligned space/700 inside the container so it lines up with the Top bar and the rest of the page, not with the shifted panel. The intro ends space/700 before the panel's end edge.",
+      "Spacing: space/500 from the panel's edge to a band; space/700 from a band to the text; gap/lg between the label, the heading and the intro. On phones: space/400 and space/600.",
+      "The one-second timing and the layout are a few lines in the product (in the snippet). Nothing is added to the package for them: the panel breaks out of the container with ordinary margins, and the bands are wider than the panel because they sit in the same grid cell as it, at the container width.",
     ],
     rules: [
-      "One per page. It opens the page.",
+      "One per page. It opens the page, below the Top bar.",
+      "The heading is the page's only h1, in heading/display.",
       "Text never sits on moving cells.",
-      "The heading is the page's only h1.",
-      "The card has no offset. The field is the decoration.",
-      "Introducing a section further down the page is a Section, not this.",
+      "The panel is a Back panel: no offset, no border, and it sits directly on the page (not inside anything that forms a stacking context).",
     ],
-    parts: [{ text: "Card", href: "/components/card" }, { text: " (offset off) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, frame or edge) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · heading/display · the intro paragraph in reading/lede at layout/width/reading" }],
+    parts: [{ text: "Back panel", href: "/components/back-panel" }, { text: " · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, default tone) × 2 · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · heading/display · reading/body · space/500 · space/700 · gap/lg" }],
     snippet: `"use client";
 import { useEffect, useState } from "react";
-import { Card, CellField, Stack } from "holotekt-design-system/components";
+import { BackPanel, CellField, Stack } from "holotekt-design-system/components";
+import "./page-opener.css";
 
 export function PageOpener() {
   // Active for about a second after the page loads, then still; still from the start with reduced motion.
@@ -1075,18 +1079,38 @@ export function PageOpener() {
     return () => clearTimeout(t);
   }, []);
   return (
-    <Card offset={false}>
-      <CellField variant="edge" active={!settled}>   {/* or variant="frame"; for the band, a fill CellField 16 cells tall above the text */}
-        <div style={{ padding: "var(--ht-inset-lg)" }}>
-          <Stack gap="md">
+    <div className="page-opener">
+      <BackPanel className="page-opener__panel" />
+      <div className="page-opener__flow">
+        <CellField className="page-opener__band" active={!settled} />
+        <div className="page-opener__text">
+          <Stack gap="lg">
             <span className="ht-ui-label">Product design // Systemic design</span>
             <h1 className="ht-heading-display">Products built to take hold, and keep growing.</h1>
-            <p className="ht-reading-lede" style={{ maxInlineSize: "var(--ht-layout-width-reading)" }}>…</p>
+            <p className="ht-reading-body">…</p>
           </Stack>
         </div>
-      </CellField>
-    </Card>
+        <CellField className="page-opener__band" active={!settled} />
+      </div>
+    </div>
   );
+}
+
+/* page-opener.css: the panel and the flow share one grid cell, so the bands are wider than the panel. */
+.page-opener { display: grid; }
+.page-opener > * { grid-area: 1 / 1; }
+.page-opener__panel {
+  margin-inline-start: calc(50% - 50vw);              /* to the page's start edge */
+  margin-inline-end: calc(var(--ht-space-200) * 26);  /* 26 cells short of the container's end */
+}
+.page-opener__flow { display: flex; flex-direction: column; gap: var(--ht-space-700); padding-block: var(--ht-space-500); }
+.page-opener__band { block-size: calc(var(--ht-space-200) * 16); }
+.page-opener__text { padding-inline: var(--ht-space-700) calc(var(--ht-space-200) * 26 + var(--ht-space-700)); }
+@media (max-width: 640px) { /* layout/breakpoint/md */
+  .page-opener__panel { margin-inline-start: calc(-1 * var(--ht-layout-page-margin)); margin-inline-end: calc(var(--ht-space-200) * 3); }
+  .page-opener__flow { gap: var(--ht-space-600); padding-block: var(--ht-space-400); }
+  .page-opener__band { block-size: calc(var(--ht-space-200) * 8); }
+  .page-opener__text { padding-inline: var(--ht-space-400) calc(var(--ht-space-200) * 3 + var(--ht-space-400)); }
 }`,
   },
   "page-header": {
@@ -1102,6 +1126,7 @@ export function PageOpener() {
       { name: "The pattern", when: "Back link, title, and the field as a rule across the full width of the page container, with a hairline beneath. The pattern ends at the rule.", example: "page-header-rule" },
       { name: "Title only", when: "The back link and the title alone. Pick it for a utility page, where the field is left off.", example: "page-header-title" },
     ],
+    inPage: { example: "page-header-in-page", when: "On an inner page with the Top bar, placeholder content after the rule, and the Footer bar, at normal spacing. Everything after the hairline belongs to the page." },
     behaviour: [
       "The rule is a Cell field (fill, still, default tone) 4 cells tall across the full width of the page container, not the reading width, with a hairline Divider beneath it. It does a divider's job: it ends the header. It never moves.",
       "Three equal steps of space/600 (32px): from the bottom of the title's letters to the top of the field; the field itself; from the bottom of the field to the hairline. The first is measured from the title's baseline, not its line box: in heading/1 about 0.23em of the line box sits below the baseline, so the title's margin is space/600 less that.",
@@ -1142,6 +1167,7 @@ export function PageHeader() {
       { when: "A whole view is loading and there is nothing to place yet", use: [{ text: "Loader", href: "/components/loader" }] },
     ],
     layouts: [{ name: "Fill", when: "The area the content will take: the default tone, moving, then quiet and still with the content on it. Use the frame variant when the content must never sit under cells while loading.", example: "cell-field-sequence" }],
+    inPage: { example: "content-arriving-in-page", when: "On an inner page: the Top bar, a Page header, the arriving area where the page's first content goes, and the Footer bar." },
     behaviour: ["The field moves in the default tone until the content arrives, then switches to the quiet tone and stops; the content fades in over the quiet, still field. With reduced motion the field never moves."],
     rules: ["Text sits only on the quiet tone, and only once the field is still.", "A loading state also needs words or a status message; the field alone is decoration.", "Say what arrived if it matters: the content, not a spinner, is the signal."],
     parts: [{ text: "Cell field", href: "/components/cell-field" }, { text: " (fill or frame, default then quiet), the content's own components" }],
@@ -1162,6 +1188,7 @@ export function PageHeader() {
       { when: "The facts introduce the page", use: [{ text: "This, placed after the " }, pattern("page-header"), { text: "'s rule as the page's own content" }] },
     ],
     layouts: [{ name: "Three columns", when: "A Grid of three Stacks inside a Card, each a label over a line. Pick it for a few facts that belong together and read across.", example: "card-layouts" }],
+    inPage: { example: "card-layout-in-page", when: "On an inner page: after the Page header's rule, as the page's own content, with the Top bar and the Footer bar." },
     behaviour: ["On phones the grid collapses and the columns stack, in reading order."],
     rules: ["The card has no offset unless the group is the page's one flourish.", "Prose inside a card stays at the reading width.", "Space comes from the helpers' gaps, never from margins on the children."],
     parts: [{ text: "Card", href: "/components/card" }, { text: " · " }, { text: "Grid", href: "/components/layout#grid" }, { text: " · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · ui/body" }],
@@ -1199,6 +1226,8 @@ export function patternPage(slug: PatternSlug): Page {
   for (const l of p.layouts) {
     page.blocks.push({ kind: "h3", text: l.name }, { kind: "p", text: l.when }, { kind: "strip", example: l.example, label: `${p.title}, ${l.name.toLowerCase()}: as it would sit on a real page` });
   }
+  page.blocks.push({ kind: "h2", text: "In a page" }, { kind: "p", text: p.inPage.when }, { kind: "strip", example: p.inPage.example, label: `${p.title} on a whole page, at the real page container`, wide: true });
+  if (p.phone) page.blocks.push({ kind: "h2", text: "On a phone" }, { kind: "p", text: p.phone.when }, { kind: "strip", example: p.phone.example, label: `${p.title} at 390 wide` });
   page.blocks.push({ kind: "h2", text: "Behaviour" }, { kind: "list", items: p.behaviour });
   page.blocks.push({ kind: "h2", text: "Rules" }, { kind: "list", items: p.rules });
   page.blocks.push({ kind: "h2", text: "Parts it uses" }, { kind: "p", text: "Only released components and text styles." }, { kind: "rows", headless: true, columns: ["Parts"], cells: [{ basis: READING, grow: 1 }], rows: [[{ parts: p.parts }]] });
@@ -1223,6 +1252,7 @@ export function patternsIndexPage(): Page {
         [{ text: "Made of what exists" }, { text: "Only released components and tokens. If a pattern needs something new, that goes to a component first." }],
         [{ text: "Becomes a component when" }, { text: "Two products use it the same way." }],
         [{ text: "Pattern or template" }, { text: "A pattern is one part of a page, described by the system. A template is a whole page layout, owned by a product. Templates and pages still belong to products." }],
+        [{ text: "Judged on the page" }, { text: "A pattern that looks right alone can sit badly on a page. Every pattern page shows it on a whole page, with the Top bar, what follows, and the Footer bar; judge it there, not alone." }],
       ] },
       { kind: "h2", text: "The patterns" },
       { kind: "p", text: "Two of them open pages: the Page opener for the landing page, the Page header for every other page." },

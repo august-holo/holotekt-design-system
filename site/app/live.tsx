@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { LiveId } from "@/lib/pages";
 import { AccentBar, BackPanel, Button, Card, CellField, Cluster, Container, Divider, FooterBar, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow, TopBar } from "../../src/components";
 import { BackPanelReveal, CellFieldSequence, PageOpener } from "./cell-field-sequence";
+import { CardLayoutPage, ContentArrivingPage, InnerPage, LandingPage } from "../../src/patterns/InAPage";
 import { PageHeader } from "../../src/patterns/PageHeader";
 import { Box } from "../../src/components/stories/box";
 import { SAMPLE_IMAGES, SAMPLE_ROWS } from "../../src/components/stories/samples";
@@ -127,9 +128,16 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
       </div>
     </Cluster>
   ),
-  "page-opener-band": () => <PageOpener layout="band" headingAs="p" />,
-  "page-opener-frame": () => <PageOpener layout="frame" headingAs="p" />,
-  "page-opener-edge": () => <PageOpener layout="edge" headingAs="p" />,
+  "page-opener-pattern": () => <PageOpener headingAs="p" />,
+  "page-opener-in-page": () => <LandingPage headingAs="p" />,
+  "page-opener-phone": () => (
+    <div style={{ boxSizing: "border-box", inlineSize: "390px", maxInlineSize: "100%", ["--ht-layout-page-margin" as string]: "var(--ht-space-400)", paddingInline: "var(--ht-layout-page-margin)", paddingBlock: "var(--ht-space-600)", outline: "var(--ht-border-width-thin) dashed var(--ht-color-border-divider)" }}>
+      <PageOpener headingAs="p" phone />
+    </div>
+  ),
+  "page-header-in-page": () => <InnerPage headingAs="p" />,
+  "content-arriving-in-page": () => <ContentArrivingPage headingAs="p" />,
+  "card-layout-in-page": () => <CardLayoutPage headingAs="p" />,
   "page-header-rule": () => <PageHeader layout="rule" headingAs="p" />,
   "page-header-title": () => <PageHeader layout="title" headingAs="p" />,
   "cell-field-states": () => (

@@ -2,9 +2,8 @@
 // The Page opener pattern, as the docs site and the stories build it from the package's own components.
 // A pattern is guidance: products copy the snippet on the pattern page rather than importing this.
 import { useEffect, useState, type ReactNode } from "react";
-import { Card, CellField, Stack } from "../components";
-
-export type PageOpenerLayout = "band" | "frame" | "edge";
+import { BackPanel, CellField, Stack } from "../components";
+import { PAGE_OPENER_CSS } from "./page-opener-css";
 
 export const PAGE_OPENER_COPY = {
   label: "Product design // Systemic design",
@@ -24,35 +23,28 @@ export function useSettled(delay = 1000) {
   return settled;
 }
 
-export function PageOpener({ layout = "edge", headingAs: Heading = "h1", label = PAGE_OPENER_COPY.label, heading = PAGE_OPENER_COPY.heading, intro = PAGE_OPENER_COPY.intro }: { layout?: PageOpenerLayout; headingAs?: "h1" | "h2" | "p"; label?: string; heading?: string; intro?: ReactNode }) {
+/**
+ * One layout: a Back panel off the page's start edge, two bands of cells at the container width crossing
+ * its end edge, and between them the label, the heading and the intro. `phone` applies the phone values at
+ * any width, for the docs page's phone example; real pages get them from the media query in the CSS.
+ */
+export function PageOpener({ headingAs: Heading = "h1", phone = false, label = PAGE_OPENER_COPY.label, heading = PAGE_OPENER_COPY.heading, intro = PAGE_OPENER_COPY.intro }: { headingAs?: "h1" | "h2" | "p"; phone?: boolean; label?: string; heading?: string; intro?: ReactNode }) {
   const settled = useSettled();
-  const text = (
-    <Stack gap="md">
-      <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>{label}</span>
-      <Heading className="ht-heading-display" style={{ margin: 0, color: "var(--ht-color-text-primary)" }}>{heading}</Heading>
-      <p className="ht-reading-lede" style={{ margin: 0, maxInlineSize: "var(--ht-layout-width-reading)", color: "var(--ht-color-text-secondary)" }}>{intro}</p>
-    </Stack>
-  );
   return (
-    <Card offset={false} style={{ inlineSize: "100%" }}>
-      {layout === "band" && (
-        <div style={{ inlineSize: "100%" }}>
+    <div className={["page-opener", phone ? "page-opener--phone" : ""].filter(Boolean).join(" ")}>
+      <style>{PAGE_OPENER_CSS}</style>
+      <BackPanel className="page-opener__panel" />
+      <div className="page-opener__flow">
+        <CellField className="page-opener__band" active={!settled} />
+        <div className="page-opener__text">
           <Stack gap="lg">
-            <CellField active={!settled} style={{ blockSize: "calc(var(--ht-space-200) * 16)" }} />
-            {text}
+            <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>{label}</span>
+            <Heading className="ht-heading-display" style={{ margin: 0, color: "var(--ht-color-text-primary)" }}>{heading}</Heading>
+            <p className="ht-reading-body" style={{ margin: 0, color: "var(--ht-color-text-primary)" }}>{intro}</p>
           </Stack>
         </div>
-      )}
-      {layout === "frame" && (
-        <CellField variant="frame" active={!settled} style={{ inlineSize: "100%" }}>
-          {text}
-        </CellField>
-      )}
-      {layout === "edge" && (
-        <CellField variant="edge" active={!settled} style={{ inlineSize: "100%" }}>
-          <div style={{ padding: "var(--ht-inset-lg)" }}>{text}</div>
-        </CellField>
-      )}
-    </Card>
+        <CellField className="page-opener__band" active={!settled} />
+      </div>
+    </div>
   );
 }

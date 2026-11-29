@@ -235,6 +235,12 @@
     inline-size: 100%;
     max-inline-size: calc(var(--ht-layout-width-page) * 0.8);
   }
+  /* A whole page at the real page container: the container's own max width, so the Top bar, the pattern
+     and the Footer bar sit as they would on a site. */
+  .stripInnerWide {
+    inline-size: 100%;
+    max-inline-size: calc(var(--ht-layout-width-page) + 2 * var(--ht-layout-page-margin));
+  }
   .stripCaption {
     inline-size: 100%;
     max-inline-size: calc(var(--ht-layout-width-page) * 0.8);

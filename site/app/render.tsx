@@ -252,7 +252,7 @@ function BlockView({ block }: { block: Block }) {
     case "strip":
       return (
         <figure className={styles.strip}>
-          <div className={styles.stripInner}>
+          <div className={block.wide ? styles.stripInnerWide : styles.stripInner}>
             <Live id={block.example} />
           </div>
           <figcaption className={styles.stripCaption}>
