@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-11-28
+
 ### Added
 - `TopBar` takes `end`: one control after the links, gap/lg from the last. One only, and nothing that
   belongs in the links. With no links at all the bar is the brand and the control, and no navigation
