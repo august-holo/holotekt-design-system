@@ -909,9 +909,6 @@ const levelOf = (c: ComponentInfo): Level => {
 };
 export const componentTitle = (slug: ComponentSlug) => componentBySlug(slug).title;
 const storyDocsId = (c: ComponentInfo) => `${levelOf(c).plural.toLowerCase()}-${c.title.toLowerCase().replace(/\s+/g, "-")}--docs`;
-/** A link to a component's page; the layout helpers share one page, with an anchor each. */
-const partLink = (c: ComponentInfo): Part => ({ text: c.title, href: c.group === "layout" ? `/components/layout#${c.slug}` : `/components/${c.slug}` });
-const joinParts = (items: Part[], last = " and "): Part[] => items.flatMap((p, i) => (i === 0 ? [p] : [{ text: i === items.length - 1 ? last : ", " }, p]));
 
 function propsTable(c: ComponentInfo): Block[] {
   const blocks: Block[] = [
@@ -961,7 +958,6 @@ export function componentPage(slug: ComponentSlug): Page {
   const i = COMPONENT_PAGES.indexOf(slug);
   const prev = i > 0 ? COMPONENT_PAGES[i - 1] : undefined;
   const next = i < COMPONENT_PAGES.length - 1 ? COMPONENT_PAGES[i + 1] : undefined;
-  const parts = c.madeOf.map((n) => componentByName(n));
   page.blocks.push({ kind: "h2", text: "When to use it" });
   page.blocks.push({ kind: "rows", columns: ["When you are…", "Use"], strongRule: true, cells: [{ basis: `calc(${READING} * 0.4)`, grow: 28 }, { basis: READING, grow: 72 }], rows: doc.when.map((r) => [{ text: r.when }, { parts: r.use }]) });
   page.blocks.push({ kind: "h2", text: "Live examples" }, { kind: "p", text: "The real component, on the default page background, in the site's current theme.", muted: true }, ...doc.examples);
