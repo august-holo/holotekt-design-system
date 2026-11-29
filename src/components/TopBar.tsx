@@ -35,8 +35,8 @@ export type TopBarProps = {
 
 /**
  * The bar at the top of every page: who this is, and where else to go. Brand at the start, links at the
- * end, between two strong dividers, gap/md from each; the brand and the links are indented space/400 from
- * the ends of the lines. One control may follow the links in the end slot. It spans its container and sits on the page background: no surface, no box, no
+ * end, over one strong divider gap/md beneath; the brand and the links are indented space/400 from the
+ * ends of the line. One control may follow the links in the end slot. It spans its container and sits on the page background: no surface, no box, no
  * shadow, and it does not stick. On phones it stays one row. It is the page's header landmark and the
  * links are a navigation landmark, so place it directly in the page, outside main. Made of Nav link and
  * Divider.
@@ -44,7 +44,6 @@ export type TopBarProps = {
 export function TopBar({ brand, brandHref = "/", mark, links, end, "aria-label": label = "Site", linkComponent: LinkComponent = "a", className }: TopBarProps) {
   return (
     <header className={["ht-top-bar", className ?? ""].filter(Boolean).join(" ")}>
-      <Divider weight="strong" decorative />
       <div className="ht-top-bar__bar">
         <LinkComponent href={brandHref} className="ht-top-bar__brand">
           {mark && <span className="ht-top-bar__mark" aria-hidden="true">{mark}</span>}

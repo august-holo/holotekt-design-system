@@ -831,11 +831,11 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       { when: "One control belongs beside the links, such as a theme toggle", use: [{ text: "The end slot, after the links" }] },
     ],
     rules: [
-      "Brand at the start, links at the end, between two strong dividers: one above the bar and one below, gap/md from it. The brand and the links are indented space/400 from the ends of the lines, so the lines run past them. Nothing else.",
+      "Brand at the start, links at the end, over one strong divider, gap/md beneath the bar. The brand and the links are indented space/400 from the ends of the line, so it runs past them. Nothing else.",
       "The brand is the site's name in ui/label, with an optional mark before it (a slot the size of space/400; the system ships no mark). It links to the home page.",
       "Links are Nav links with no arrow, gap/lg apart. The current page is marked current.",
       "The end slot takes one control after the links, gap/lg from the last. One only, and nothing that belongs in the links: it is a control, not a destination. This site puts its theme toggle there.",
-      "It spans the page container and sits on the page background. No surface, no box, no shadow, and it does not stick while scrolling. The page margin stays above the top line; the component adds no space of its own outside its lines.",
+      "It spans the page container and sits on the page background. No surface, no box, no shadow, and it does not stick while scrolling. The component adds no space of its own outside its line.",
       "It stays one row at every width. If the links do not fit, there are too many: show fewer at that width, or none at all, in which case the bar is the brand and the control and no navigation landmark is rendered. This site does exactly that: its brand and four links need 711px of bar, so it shows all four at lg and up, two between md and lg, and none below md.",
       "It is the page's header landmark and the links are a navigation landmark with a label, so it sits directly in the page, outside main.",
     ],

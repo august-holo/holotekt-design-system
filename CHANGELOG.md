@@ -8,6 +8,8 @@ and edited by hand; everything else is written by hand.
 ## [Unreleased]
 
 ### Changed
+- `TopBar` is back to one line, beneath: the strong divider above the bar is gone, and the one below stays
+  gap/md from it with the brand and the links indented space/400 from its ends.
 - An anchored Cell field keeps its box's full width, where it used to round down to whole cells and centre
   itself. A band now lines up exactly with whatever sits above it (the Top bar's lines, a hairline); the
   cells keep their grid from the start edge, and the part-cell at the end falls under the end block.

@@ -11,7 +11,7 @@ const three = [{ href: "#work", label: "Work", current: true }, { href: "#writin
 const meta = {
   title: "Molecules/Top bar", // level/title from levels.json; the component build checks it
   component: TopBar,
-  parameters: { layout: "padded", docs: { description: { component: "The bar at the top of every page: brand at the start, links at the end, between two strong dividers. No surface, no box; it does not stick. The page's header landmark. Usage guidance: https://designsystem.holotekt.com/components/top-bar" } } },
+  parameters: { layout: "padded", docs: { description: { component: "The bar at the top of every page: brand at the start, links at the end, over one strong divider. No surface, no box; it does not stick. The page's header landmark. Usage guidance: https://designsystem.holotekt.com/components/top-bar" } } },
   args: { brand: "Augustine von Trapp", brandHref: "#", mark, links: one },
 } satisfies Meta<typeof TopBar>;
 export default meta;
