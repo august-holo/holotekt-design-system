@@ -15,13 +15,23 @@
   .column {
     flex: 1 0 auto;
   }
-  /* Two bars, one shown at a time: the links do not fit at phone width (see site-nav.tsx). Hiding the
-     site's own wrapper is the site changing what it shows, not restyling the component. */
+  /* Three bars, one shown at a time: all four links fit only at lg and up, two fit down to md, none fit
+     below it (see site-nav.tsx). Hiding the site's own wrapper is the site changing what it shows, not
+     restyling the component. The widths are layout/breakpoint/lg and /md, written as the package writes them. */
+  .medium,
   .phone {
     display: none;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 1024px) {
     .wide {
+      display: none;
+    }
+    .medium {
+      display: block;
+    }
+  }
+  @media (max-width: 640px) {
+    .medium {
       display: none;
     }
     .phone {

@@ -14,10 +14,11 @@ const NAV = [
   { href: "/changelog", label: "Changelog" },
 ];
 
-// The brand and these four links need about twice the room a 390 screen gives the bar, and a system
-// component is never restyled from outside, so the site shows a different bar at phone width: the brand
-// and the theme control, with no links. Both are in the HTML; CSS shows one. Navigation on a phone is
-// then the home page's "What's inside" and each page's back link, until there is a navigation pattern.
+// The brand and all four links need 711px of bar, which the page container only gives above about 807px
+// wide. A system component is never restyled from outside, so the site shows fewer links at smaller
+// widths instead: all four above lg, the two main sections from md to lg, and none below md,
+// where even the brand and one link do not fit. All three are in the HTML; CSS shows one, so only one
+// banner landmark is ever exposed. Below lg, navigation is the home page and each page's back link.
 export function SiteNav({ brand }: { brand: string }) {
   const path = usePathname() ?? "/";
   const bar = (links: typeof NAV) => (
@@ -33,6 +34,7 @@ export function SiteNav({ brand }: { brand: string }) {
   return (
     <>
       <div className={styles.wide}>{bar(NAV)}</div>
+      <div className={styles.medium}>{bar(NAV.slice(0, 2))}</div>
       <div className={styles.phone}>{bar([])}</div>
     </>
   );
