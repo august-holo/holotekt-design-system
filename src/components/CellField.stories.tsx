@@ -23,6 +23,15 @@ export const StillQuiet: Story = { args: { tone: "quiet", children: <span classN
 export const ActiveQuiet: Story = { args: { tone: "quiet", active: true } };
 /** Frame, still: the outer band shows the rule, the inner band only cells that die young, the centre is clear. */
 export const FrameStill: Story = { args: { variant: "frame", style: { minBlockSize: box.minBlockSize }, children: <span className="ht-ui-body">The centre is always clear.</span> } };
+const band = { inlineSize: "100%", blockSize: "calc(var(--ht-space-200) * 4)" };
+/** A band 4 cells tall, still: a slice of the tile that reads as a band, not the sparse top rows. */
+export const Band: Story = { args: { style: band } };
+/** The band, active: the same rows run through the loop. */
+export const BandActive: Story = { args: { active: true, style: band } };
+/** The band with anchored ends: a fixed 2 by 2 block flush with each end, at a width that is not a multiple of 8. */
+export const BandAnchored: Story = { args: { anchored: true, style: { ...band, inlineSize: "301px" } } };
+/** Anchored and active: the blocks stay while the cells between them run. */
+export const BandAnchoredActive: Story = { args: { anchored: true, active: true, style: { ...band, inlineSize: "301px" } } };
 /** Frame, quiet and still: the quiet tone in the bands, text in the clear centre. */
 export const FrameQuiet: Story = { args: { variant: "frame", tone: "quiet", style: { minBlockSize: box.minBlockSize }, children: <span className="ht-ui-body">The quiet tone, still.</span> } };
 /** Frame, active: a living border around a loading label. */

@@ -57,6 +57,8 @@ export default function Page() {
           <span className="fixture-field-text">Text on a quiet field that is still</span>
         </CellField>
         <CellField active tone="quiet" className="fixture-field-quiet-active" style={{ inlineSize: "256px", blockSize: "64px" }} />
+        <CellField className="fixture-field-short" style={{ inlineSize: "301px", blockSize: "32px" }} />
+        <CellField anchored className="fixture-field-rule" style={{ inlineSize: "301px", blockSize: "32px" }} />
         <CellField variant="frame" active className="fixture-field-frame" style={{ inlineSize: "256px", blockSize: "128px" }} />
         <CellField active className="fixture-field-odd" style={{ inlineSize: "300px", blockSize: "100px" }} />
         <CellField variant="frame" className="fixture-field-odd-frame" style={{ inlineSize: "300px", blockSize: "140px" }}>

@@ -117,6 +117,20 @@ if (gcd(SHIFT, F) !== 1) throw new Error(`SHIFT ${SHIFT} must be coprime with ${
 const slot = (f) => (SHIFT * f) % F;
 const row0 = Array(F).fill(null), row1 = Array(F).fill(null);
 for (let f = 0; f < F; f++) { row0[slot(f)] = field.frames[f]; row1[slot(f)] = field.frames[(f + ROW_OFFSET) % F]; }
+// Short fields (under 8 cells tall) show a slice of the tile that reads as a band: the 8-row window, in one
+// frame, whose density and whose top four rows' density are both closest to 17.5% (the sketch's 15 to 20
+// percent). The CSS offsets the mask to that row and starts the paused loop on that frame (B-083).
+const SHORT = { rows: 8, target: 0.175 };
+const rowDensity = (fr, r, h) => { let n = 0; for (let y = r; y < r + h; y++) for (let x = 0; x < FIELD.tile; x++) if (fr[y * FIELD.tile + x]) n++; return n / (h * FIELD.tile); };
+let shortBest = null;
+for (let f = 0; f < F; f++) for (let r = 0; r + SHORT.rows <= FIELD.tile; r++) {
+  const d8 = rowDensity(field.frames[f], r, SHORT.rows), d4 = rowDensity(field.frames[f], r, 4);
+  const score = Math.abs(d8 - SHORT.target) + Math.abs(d4 - SHORT.target);
+  if (!shortBest || score < shortBest.score) shortBest = { frame: f, row: r, d8, d4, score };
+}
+// While a short field runs, the same rows pass through every frame: the range they cover.
+const shortRange = { d4: [Infinity, 0], d8: [Infinity, 0] };
+for (let f = 0; f < F; f++) { const a = rowDensity(field.frames[f], shortBest.row, 4), b = rowDensity(field.frames[f], shortBest.row, SHORT.rows); shortRange.d4 = [Math.min(shortRange.d4[0], a), Math.max(shortRange.d4[1], a)]; shortRange.d8 = [Math.min(shortRange.d8[0], b), Math.max(shortRange.d8[1], b)]; }
 const files = {
   field: strip([row0, row1], FIELD.tile, FIELD.tile),
   glider: strip([glider], GLIDER.tile, GLIDER.tile),
@@ -133,7 +147,8 @@ const total = Object.values(files).reduce((n, b) => n + b.length, 0);
 const tilePx = FIELD.tile * FIELD.cell;
 const order = [...Array(F).keys(), ...[...Array(F - 2).keys()].map((i) => F - 2 - i)]; // 0..F-1, F-2..1
 const n = order.length;
-const pos = (f) => `${-slot(f) * tilePx}px 0`;
+// The y position is a variable: 0 for a normal field, the short slice's row for a field under 8 cells tall.
+const pos = (f) => `${-slot(f) * tilePx}px var(--_ht-row)`;
 const fieldLoop = { n, css: order.map((f, i) => `  ${((i / n) * 100).toFixed(4)}% { mask-position: ${pos(f)}, ${pos(order[(i - 3 + n) % n])}; }`).join("\n") };
 // The edge variant's innermost band: this frame minus the frame one step earlier (cells one step old).
 const youngLoop = { css: order.map((f, i) => `  ${((i / n) * 100).toFixed(4)}% { mask-position: ${pos(f)}, ${pos(order[(i - 1 + n) % n])}; }`).join("\n") };
@@ -146,6 +161,7 @@ const css = `/**
  */
 @layer components {
   .ht-cell-field__layer {
+    --_ht-row: 0px;
     --_ht-cell: ${FIELD.cell}px; /* space/200 */
     --_ht-tile: ${tilePx}px; /* ${FIELD.tile} cells */
     --_ht-band-outer: ${BAND.outer * FIELD.cell}px;
@@ -156,6 +172,23 @@ const css = `/**
     --_ht-start-young: ${pos(order[0])}, ${pos(order[n - 1])};
     --_ht-animation: ht-cell-field ${(n / STEPS_PER_SECOND).toFixed(3)}s step-end infinite;
     --_ht-animation-young: ht-cell-field-young ${(n / STEPS_PER_SECOND).toFixed(3)}s step-end infinite;
+  }
+  /* Short fields: the layer is a size container, and under 8 cells tall its pseudo-elements take the slice
+     (frame ${shortBest.frame}, rows ${shortBest.row} to ${shortBest.row + SHORT.rows - 1}: ${(shortBest.d8 * 100).toFixed(1)}% filled, the top four rows ${(shortBest.d4 * 100).toFixed(1)}%)
+     through a row offset and a negative delay that parks the paused loop on that frame. Over the loop these
+     rows run ${(shortRange.d8[0] * 100).toFixed(0)} to ${(shortRange.d8[1] * 100).toFixed(0)}% (eight rows) and ${(shortRange.d4[0] * 100).toFixed(0)} to ${(shortRange.d4[1] * 100).toFixed(0)}% (four). The glider keeps its own strip. */
+  .ht-cell-field__layer:not([data-pattern="glider"]) {
+    container-type: size;
+  }
+  @container (max-block-size: ${SHORT.rows * FIELD.cell - 1}px) {
+    .ht-cell-field__layer:not([data-pattern="glider"])::before,
+    .ht-cell-field__layer:not([data-pattern="glider"])::after,
+    .ht-cell-field__young::before {
+      --_ht-row: ${-shortBest.row * FIELD.cell}px;
+      --_ht-start: ${pos(shortBest.frame)}, ${pos(order[(shortBest.frame - 3 + n) % n])};
+      --_ht-start-young: ${pos(shortBest.frame)}, ${pos(order[(shortBest.frame - 1 + n) % n])};
+      animation-delay: ${(-((shortBest.frame + 0.5) / n) * (n / STEPS_PER_SECOND)).toFixed(3)}s;
+    }
   }
   .ht-cell-field__layer[data-pattern="glider"] {
     --_ht-cell: ${GLIDER.cell}px; /* space/100 */
@@ -179,5 +212,6 @@ ${gliderLoop.css}
 fs.writeFileSync(path.join(dist, "cells.css"), css);
 
 const counts = (w) => `${w.min}..${w.max} live cells (mean ${w.mean}, spread ${(w.flat * 100).toFixed(0)}% of mean${w.change ? `, ${w.change} cells change a step` : ""}), seed ${w.seed}, from generation ${w.start}`;
+console.log(`✓ short fields: frame ${shortBest.frame}, rows ${shortBest.row}..${shortBest.row + SHORT.rows - 1} (${(shortBest.d8 * 100).toFixed(1)}% over eight rows, ${(shortBest.d4 * 100).toFixed(1)}% over the top four; running, ${(shortRange.d8[0] * 100).toFixed(0)}..${(shortRange.d8[1] * 100).toFixed(0)}% and ${(shortRange.d4[0] * 100).toFixed(0)}..${(shortRange.d4[1] * 100).toFixed(0)}%)`);
 console.log(`✓ built dist/cells/: field.png ${files.field.length} B (${FIELD.tile}x${FIELD.tile} cells, ${F} frames in two interleaved rows, ${counts(field)}; cells at most three steps old ${Math.min(...youngCounts)}..${Math.max(...youngCounts)}, one step old ${Math.min(...oneStepCounts)}..${Math.max(...oneStepCounts)}, no reseeding needed), glider.png ${files.glider.length} B; ${total} B in all; loop ${n} steps at ${STEPS_PER_SECOND}/s; dist/cells.css`);
-fs.writeFileSync(path.join(out, "report.json"), JSON.stringify({ steps_per_second: STEPS_PER_SECOND, loop_steps: n, shift: SHIFT, row_offset: ROW_OFFSET, field: { tile: FIELD.tile, cell: FIELD.cell, frames: F, bytes: files.field.length, counts: field.counts, change_per_step: field.change, seed: field.seed, start: field.start }, young: { counts: youngCounts, max_age: DIE_YOUNG_AGE, reseeded: false, floor: FLOOR }, one_step: { counts: oneStepCounts }, glider: { bytes: files.glider.length }, total }, null, 2));
+fs.writeFileSync(path.join(out, "report.json"), JSON.stringify({ short: { frame: shortBest.frame, row: shortBest.row, rows: SHORT.rows, density8: shortBest.d8, density4: shortBest.d4, running8: shortRange.d8, running4: shortRange.d4 }, steps_per_second: STEPS_PER_SECOND, loop_steps: n, shift: SHIFT, row_offset: ROW_OFFSET, field: { tile: FIELD.tile, cell: FIELD.cell, frames: F, bytes: files.field.length, counts: field.counts, change_per_step: field.change, seed: field.seed, start: field.start }, young: { counts: youngCounts, max_age: DIE_YOUNG_AGE, reseeded: false, floor: FLOOR }, one_step: { counts: oneStepCounts }, glider: { bytes: files.glider.length }, total }, null, 2));

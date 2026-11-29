@@ -190,6 +190,33 @@
   .ht-cell-field[data-active] .ht-cell-field__young::before {
     animation-play-state: running;
   }
+  /* Anchored ends (fill only): a fixed 2 by 2 block, the simplest still life, flush with each end of the field
+     and centred on its height, snapped to the cell grid. Painted by the inner span's pseudo-element, so it takes
+     the field's colour (or range) and eases with it, and never moves. The layer is rounded to whole cells, as the
+     frame's is, so the end block lands on the grid at any width. Frame and edge ignore the option. */
+  .ht-cell-field[data-anchored]:not(.ht-cell-field--frame):not(.ht-cell-field--edge) .ht-cell-field__young {
+    display: block;
+  }
+  .ht-cell-field[data-anchored]:not(.ht-cell-field--frame):not(.ht-cell-field--edge) .ht-cell-field__young::before {
+    --_ht-anchor: calc(2 * var(--_ht-cell));
+    --_ht-anchor-y: 50%;
+    mask-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
+    mask-composite: add;
+    mask-size: var(--_ht-anchor) var(--_ht-anchor);
+    mask-repeat: no-repeat;
+    mask-position: 0 var(--_ht-anchor-y), 100% var(--_ht-anchor-y);
+    animation: none;
+  }
+  @supports (inline-size: round(down, 100%, 8px)) {
+    .ht-cell-field[data-anchored]:not(.ht-cell-field--frame):not(.ht-cell-field--edge) .ht-cell-field__layer {
+      inline-size: round(down, 100%, var(--_ht-cell));
+      block-size: round(down, 100%, var(--_ht-cell));
+      margin: auto;
+    }
+    .ht-cell-field[data-anchored]:not(.ht-cell-field--frame):not(.ht-cell-field--edge) .ht-cell-field__young::before {
+      --_ht-anchor-y: round(down, 50%, var(--_ht-cell));
+    }
+  }
   /* Fill: one layer covers the box. */
   .ht-cell-field:not(.ht-cell-field--frame):not(.ht-cell-field--edge) .ht-cell-field__layer::after {
     display: none;

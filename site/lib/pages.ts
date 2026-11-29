@@ -54,7 +54,7 @@ export type Block =
   | { kind: "strip"; example: LiveId; label: string; wide?: boolean }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-pattern", "page-opener-in-page", "page-opener-phone", "page-header-in-page", "content-arriving-in-page", "card-layout-in-page", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["cell-field-band", "top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-pattern", "page-opener-in-page", "page-opener-phone", "page-header-in-page", "content-arriving-in-page", "card-layout-in-page", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -689,6 +689,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       { when: "A card, image or section is loading", use: [ref("CellField"), { text: ", active, in place of a skeleton or shimmer" }] },
       { when: "Content has arrived in that area", use: [{ text: "The same " }, ref("CellField"), { text: ", now quiet and still, as the text fades in" }] },
       { when: "A surface wants a quiet texture", use: [ref("CellField"), { text: ", quiet tone, still" }] },
+      { when: "A band that must visibly span its width, such as a rule under a title", use: [ref("CellField"), { text: ", anchored" }] },
       { when: "Loading must never sit behind content, or content wants a living border", use: [ref("CellField"), { text: ", frame" }] },
       { when: "Content wants a field growing in from one side", use: [ref("CellField"), { text: ", edge" }] },
       { when: "A small wait with no area to fill", use: [{ text: "Loader", href: "/components/loader" }, { text: ", not this" }] },
@@ -702,6 +703,8 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "Slow: seven steps a second. With reduced motion it never moves and shows one frame, in either state.",
       "Decoration: the field is hidden from assistive technology. A loading state also needs words (see Loader) or a status message.",
       "The colours are tints of the accent. They are not status colours and they are not elevation.",
+      "A field under 8 cells tall shows a slice of the tile that reads as a band, about 17% filled, instead of the tile's top rows: the build picks the frame and rows, and the field starts its loop there. Taller fields are unchanged. This is the default, not an option.",
+      "anchored pins a fixed 2 by 2 block of cells (the simplest still life in the Game of Life) to each end of a fill field, centred on its height, so the band visibly spans its full width: two fixed points with the living cells between them. The blocks never move and take the field's colour; the field is sized to whole cells so the end block lands on the grid. Frame and edge ignore it.",
       "Sparingly as texture: one or two fields in view, not every card.",
       "The frame holds its content: it pads its children by the band plus one empty cell (6 cells, space/700), so they sit inside the band without measuring. Below layout/breakpoint/md the band is 1 cell then 2 and the padding 4 cells (space/600). Fill has no padding.",
       "Edge is alive at one edge (end by default, or start, top, bottom, in logical directions): cells are full at that edge and thin out moving away from it, in three bands sharing the reach (all cells, cells at most three steps old, cells one step old), then stop. Along the inline axis the reach is a third of the box in whole cells; along the block axis it is twelve cells (space/900), since a box's height follows its content. It pads its content on the live side by the reach plus one cell. Below layout/breakpoint/md, start and end behave as top, so on a phone the field is a band above the content.",
@@ -723,6 +726,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     ],
     examples: [
       { kind: "live", example: "cell-field-states", label: "Default tone, still and active; nothing sits on either", code: `<CellField />\n<CellField active />` },
+      { kind: "live", example: "cell-field-band", label: "A band 4 cells tall, plain and anchored, at a width that is not a multiple of 8: the short slice reads as a band, and the anchors sit flush with each end", code: `<CellField style={{ blockSize: "calc(var(--ht-space-200) * 4)" }} />\n<CellField anchored style={{ blockSize: "calc(var(--ht-space-200) * 4)" }} />` },
       { kind: "live", example: "cell-field-frame", label: "Frame: still with text in the clear centre, and active around a loading label; the frame pads its own content", code: `<CellField variant="frame" active>\n  <span className="ht-ui-small">Loading figures</span>\n</CellField>` },
       { kind: "live", example: "cell-field-edges", label: "Edge: end (the default) and start, active; the text sits in the clear two thirds. Narrow the window and both become a band above the content", code: `<CellField variant="edge" active>…</CellField>\n<CellField variant="edge" edge="start">…</CellField>` },
       { kind: "live", example: "cell-field-frame-padding", label: "A frame box of 300 by 140, not a multiple of 8: whole cells on every side, the content inset by exactly the padding", code: `<CellField variant="frame" style={{ inlineSize: 300, blockSize: 140 }}>…</CellField>` },
@@ -1128,17 +1132,17 @@ export function PageOpener() {
     ],
     inPage: { example: "page-header-in-page", when: "On an inner page with the Top bar, placeholder content after the rule, and the Footer bar, at normal spacing. Everything after the hairline belongs to the page." },
     behaviour: [
-      "The rule is a Cell field (fill, still, default tone) 4 cells tall across the full width of the page container, not the reading width, with a hairline Divider beneath it. It does a divider's job: it ends the header. It never moves.",
+      "The rule is a Cell field (fill, still, default tone, anchored) 4 cells tall across the full width of the page container, not the reading width, with a hairline Divider beneath it. It does a divider's job: it ends the header. It never moves, and the anchored ends mean it visibly spans the width whatever the frame shows.",
       "Three equal steps of space/600 (32px): from the bottom of the title's letters to the top of the field; the field itself; from the bottom of the field to the hairline. The first is measured from the title's baseline, not its line box: in heading/1 about 0.23em of the line box sits below the baseline, so the title's margin is space/600 less that.",
       "What follows the rule belongs to the page: an intro, facts, the first section. The pattern does not prescribe it. gap/lg separates it from the hairline.",
     ],
     rules: [
-      "Order: a back link (Nav link, arrow before), the title, the rule. The pattern ends at the rule.",
+      "Order: a back link (Nav link, arrow before), the title, the rule. The pattern ends at the rule. The rule is anchored: a fixed 2 by 2 block at each end.",
       "No card and no offset in the header.",
       "The title is the page's only h1, in heading/1. heading/display belongs to the Page opener.",
       "One per page, at the top. On utility pages use the title alone.",
     ],
-    parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, still, default tone) · " }, { text: "Divider", href: "/components/divider" }, { text: " (hairline) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · heading/1 · space/600 · gap/lg" }],
+    parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, still, default tone, anchored) · " }, { text: "Divider", href: "/components/divider" }, { text: " (hairline) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · heading/1 · space/600 · gap/lg" }],
     snippet: `import { CellField, Divider, NavLink, Stack } from "holotekt-design-system/components";
 
 // In heading/1, 0.23em of the line box sits below the baseline; the step to the field is measured from the baseline.
@@ -1152,7 +1156,7 @@ export function PageHeader() {
         <h1 className="ht-heading-1" style={{ margin: 0, marginBlockEnd: titleToField, maxInlineSize: "var(--ht-layout-width-reading)" }}>Designing end-to-end user flows</h1>
       </Stack>
       {/* the rule: leave the field and the hairline off on a utility page */}
-      <CellField style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
+      <CellField anchored style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
       <Divider />
     </div>
   );

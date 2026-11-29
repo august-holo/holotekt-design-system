@@ -73,6 +73,12 @@ const photo = (
 const mark = <span style={{ display: "block", inlineSize: "100%", blockSize: "100%", background: "var(--ht-color-accent-default)" }} />;
 
 export const LIVE: Record<LiveId, () => ReactNode> = {
+  "cell-field-band": () => (
+    <Stack gap="lg">
+      <CellField style={{ inlineSize: "min(100%, 601px)", blockSize: "calc(var(--ht-space-200) * 4)" }} />
+      <CellField anchored style={{ inlineSize: "min(100%, 601px)", blockSize: "calc(var(--ht-space-200) * 4)" }} />
+    </Stack>
+  ),
   "top-bar-default": () => <TopBar brand="Augustine von Trapp" brandHref="#" mark={mark} links={[{ href: "#contact", label: "Contact" }]} />,
   "top-bar-three-links": () => (
     <div style={{ overflowX: "clip" }}>

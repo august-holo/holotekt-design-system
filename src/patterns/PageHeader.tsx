@@ -26,7 +26,7 @@ export function PageHeader({ layout = "rule", headingAs: Heading = "h1", back = 
       </Stack>
       {layout === "rule" && (
         <>
-          <CellField style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
+          <CellField anchored style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
           <Divider />
         </>
       )}

@@ -247,6 +247,29 @@ if (!has(framePx, fieldInfo.cell)) problems.push("the frame variant paints no pi
 { const { img } = framePx; let wrong = 0; for (let y = 43; y < 85; y++) for (let x = 43; x < 213; x++) { const i = (y * img.width + x) * 4; if (`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}` !== rgb(fieldInfo.pageBg)) wrong++; } if (wrong) problems.push(`the frame's centre has ${wrong} painted pixels; expected none`); }
 if (!has(loaderPx, fieldInfo.accent)) problems.push(`the Loader paints no pixel in accent/default (${fieldInfo.accent}); top colours ${loaderPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
 if (rgb(fieldInfo.stillFill) !== rgb(fieldInfo.cellQuiet)) problems.push(`the quiet field's fill is ${fieldInfo.stillFill}, expected surface/cell-quiet ${fieldInfo.cellQuiet}`);
+// Short fields: a 4-cell still band shows the dense slice (15 to 20 percent of its layer in the cell colour), and an
+// anchored band paints a whole 2 by 2 block flush with each end of its whole-cell layer at a width that is not a
+// multiple of 8, centred on its height.
+{
+  const cellPx = 8;
+  for (const [sel, anchored] of [[".fixture-field-short", false], [".fixture-field-rule", true]]) {
+    await page.$eval(sel, (el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(150);
+    const r = await page.$eval(`${sel} .ht-cell-field__layer`, (el) => { const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; });
+    const img = PNG.sync.read(await page.screenshot({ type: "png" }));
+    const cell = fieldInfo.cell.match(/\d+/g).map(Number);
+    const area = Math.round(r.width) * Math.round(r.height);
+    const filled = count(img, r, cell, 12) / area;
+    if (anchored) {
+      if (Math.round(r.width) !== 296 || Math.round(r.height) !== 32) problems.push(`the anchored band's layer is ${r.width}x${r.height}, expected whole cells 296x32 for a 301px box`);
+      const y0 = r.top + (r.height - 2 * cellPx) / 2;
+      const block = (x0) => count(img, { left: x0, top: y0, right: x0 + 2 * cellPx, bottom: y0 + 2 * cellPx }, cell, 12);
+      const start = block(r.left), end = block(r.right - 2 * cellPx);
+      if (start < 250 || end < 250) problems.push(`the anchored band's end blocks are not whole 2 by 2 blocks flush with its ends (${start} and ${end} of 256 pixels)`);
+      const beyond = count(img, { left: r.right, top: r.top, right: r.right + 4, bottom: r.bottom }, cell, 12);
+      if (beyond > 0) problems.push("cells paint beyond the anchored band's whole-cell layer");
+    } else if (filled < 0.15 || filled > 0.2) problems.push(`a 4-cell still band is ${(filled * 100).toFixed(1)}% filled; expected 15 to 20 percent`);
+  }
+}
 // the two tones paint their roles, in both themes
 // Switching the theme eases the fill over the field's settle duration (400ms), so each read waits for it.
 const settle = () => page.waitForTimeout(600);
@@ -376,4 +399,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Top bar is a header landmark with a labelled navigation, two decorative strong dividers, one current link and one row on phones, the Footer bar a footer landmark whose texts stack on phones; the dots are one layer on html::before and run over Back panels on and off the grid at two scroll offsets while a panel in a transformed ancestor is plain; the Cell field paints live cells in the token colour over a transparent gap in both tones and both themes, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Top bar is a header landmark with a labelled navigation, two decorative strong dividers, one current link and one row on phones, the Footer bar a footer landmark whose texts stack on phones; the dots are one layer on html::before and run over Back panels on and off the grid at two scroll offsets while a panel in a transformed ancestor is plain; the Cell field paints live cells in the token colour over a transparent gap in both tones and both themes, a 4-cell band is 15 to 20 percent filled and an anchored band has whole 2 by 2 blocks flush with its whole-cell ends, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);

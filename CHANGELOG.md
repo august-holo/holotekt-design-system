@@ -7,6 +7,18 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `CellField` takes `anchored`: a fixed 2 by 2 block of cells, the simplest still life, flush with each end
+  of a fill field and centred on its height, so a band visibly spans its full width. The blocks never move
+  and take the field's colour; the field is sized to whole cells. Frame and edge ignore it. The Page
+  header's rule uses it.
+
+### Changed
+- A Cell field under 8 cells tall now shows a slice of the tile that reads as a band, about 17% filled,
+  instead of the tile's sparse top rows: the build picks the frame and rows, and the field's layer, now a
+  size container, offsets the mask and parks the paused loop on that frame through a container query.
+  Taller fields are unchanged. No new assets.
+
 ## [0.20.1] - 2026-11-28
 
 ### Changed
