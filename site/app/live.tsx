@@ -3,7 +3,7 @@
 // can describe each example without rendering it.
 import type { ReactNode } from "react";
 import type { LiveId } from "@/lib/pages";
-import { AccentBar, BackPanel, Button, Card, CellField, Cluster, Container, Divider, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
+import { AccentBar, BackPanel, Button, Card, CellField, Cluster, Container, Divider, FooterBar, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow, TopBar } from "../../src/components";
 import { BackPanelReveal, CellFieldSequence, PageOpener } from "./cell-field-sequence";
 import { PageHeader } from "../../src/patterns/PageHeader";
 import { Box } from "../../src/components/stories/box";
@@ -68,7 +68,15 @@ const photo = (
   </svg>
 );
 
+// A sample mark for the Top bar: the system ships none.
+const mark = <span style={{ display: "block", inlineSize: "100%", blockSize: "100%", background: "var(--ht-color-accent-default)" }} />;
+
 export const LIVE: Record<LiveId, () => ReactNode> = {
+  "top-bar-default": () => <TopBar brand="Augustine von Trapp" brandHref="#" mark={mark} links={[{ href: "#contact", label: "Contact" }]} />,
+  "top-bar-three-links": () => <TopBar brand="Augustine von Trapp" brandHref="#" mark={mark} links={[{ href: "#work", label: "Work", current: true }, { href: "#writing", label: "Writing" }, { href: "#contact", label: "Contact" }]} />,
+  "top-bar-no-mark": () => <TopBar brand="Augustine von Trapp" brandHref="#" links={[{ href: "#contact", label: "Contact" }]} />,
+  "footer-bar-default": () => <FooterBar name="augustinevontrapp.com">Writing at creatingwithsystems.com</FooterBar>,
+  "footer-bar-link": () => <FooterBar name="augustinevontrapp.com">Writing at <a href="#writing">creatingwithsystems.com</a></FooterBar>,
   "back-panel-beside-card": () => (
     <Cluster gap="lg">
       <BackPanel padding="card" style={{ flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>{panelCopy}</BackPanel>

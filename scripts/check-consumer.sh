@@ -32,6 +32,10 @@ grep -Eq '<div class="ht-loader fixture-loader" role="status">' out/index.html
 test -n "$(find out/_next/static -name '*.png' | head -1)"
 grep -q "ht-thumbnail-row__title" out/index.html
 grep -Eq '<a[^>]*class="ht-thumbnail-row"[^>]*href="/one"' out/index.html
+grep -Eq '<header class="ht-top-bar fixture-top-bar">' out/index.html
+grep -Eq '<nav aria-label="Site">' out/index.html
+grep -Eq '<footer class="ht-footer-bar fixture-footer-bar">' out/index.html
+grep -Eq '<a[^>]*href="/writing"' out/index.html
 grep -Eq '<a[^>]*class="ht-thumbnail"[^>]*href="/three"' out/index.html
 grep -q '<button class="ht-button ht-button--primary" type="button"' out/index.html
 grep -Eq '<a[^>]*class="ht-button ht-button--secondary"[^>]*href="/two"' out/index.html
@@ -39,4 +43,4 @@ grep -rq --include="*.css" -- "--ht-decoration-card-offset" out/_next
 grep -rq --include="*.css" -- "ht-page-grid" out/_next
 ! grep -rq --include="*.css" -- "ht-prose" out/_next
 node "$ROOT/scripts/check-consumer-browser.mjs"
-echo "✓ consumer fixture: installed holotekt-design-system@$REF by git, built a Next.js 16 static export with Button (as a button and as a Next Link), Card, Divider, ThumbnailList and ThumbnailRow and Thumbnail through Next Link with onClick, the layout helpers, NavLink and Pager through Next Link, CellField, Loader and BackPanel rendered, all.css bundled and base.css absent"
+echo "✓ consumer fixture: installed holotekt-design-system@$REF by git, built a Next.js 16 static export with Button (as a button and as a Next Link), Card, Divider, ThumbnailList and ThumbnailRow and Thumbnail through Next Link with onClick, the layout helpers, NavLink and Pager through Next Link, CellField, Loader and BackPanel rendered, TopBar (header and navigation landmarks, brand and links through Next Link) and FooterBar (footer landmark, its link through Next Link) rendered, all.css bundled and base.css absent"

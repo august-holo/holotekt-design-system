@@ -7,6 +7,16 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `TopBar`, a molecule made of Nav link and Divider: the bar at the top of every page. Brand (ui/label,
+  optional mark slot, links home) at the start, Nav links at the end, between two strong dividers gap/md
+  from the bar, indented space/400 from the ends of the lines. No surface, not sticky, one row on phones;
+  the page's header landmark with a labelled navigation. `linkComponent` covers the brand and the links.
+- `FooterBar`, a molecule made of Divider: a strong divider, the site's name at the start, one line at the
+  end (one link allowed), ui/meta in text/muted; the texts stack on phones; the page's footer landmark.
+- The design system's own site keeps its local header and footer: they carry a version chip, a theme
+  toggle and three footer links, which the bars do not take.
+
 ## [0.19.0] - 2026-11-28
 
 ### Added

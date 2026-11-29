@@ -128,6 +128,29 @@ const navigation = await page.evaluate(() => {
 if (!navigation.iconHidden) problems.push("the NavLink arrow is not hidden from assistive technology");
 if (!navigation.iconStroke) problems.push("the NavLink arrow does not take the link's colour");
 if (!navigation.currentMarked) problems.push("the current NavLink is not marked aria-current and underlined");
+// The bars: landmarks, the current page, one row at phone width for the Top bar, stacked texts for the Footer bar.
+const bars = await page.evaluate(() => {
+  const top = document.querySelector(".fixture-top-bar"), foot = document.querySelector(".fixture-footer-bar");
+  const brand = top.querySelector(".ht-top-bar__brand"), links = [...top.querySelectorAll(".ht-top-bar__links a")];
+  const r = (e) => e.getBoundingClientRect();
+  const name = foot.querySelector(".ht-footer-bar__name"), line = foot.querySelector(".ht-footer-bar__line");
+  return {
+    header: top.tagName === "HEADER" && top.parentElement.closest("main, article, section, aside") === null,
+    nav: top.querySelector("nav")?.getAttribute("aria-label") === "Site",
+    current: links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href")),
+    oneRow: links.every((a) => Math.abs(r(a).top + r(a).height / 2 - (r(brand).top + r(brand).height / 2)) < 4),
+    dividers: top.querySelectorAll(".ht-divider--strong[aria-hidden='true']").length,
+    footer: foot.tagName === "FOOTER" && foot.parentElement.closest("main, article, section, aside") === null,
+    stacked: r(line).top >= r(name).bottom - 1,
+    footLink: foot.querySelector(".ht-footer-bar__line a")?.getAttribute("href"),
+  };
+});
+if (!bars.header || !bars.nav) problems.push(`the Top bar is not a header landmark with a labelled navigation (${JSON.stringify(bars)})`);
+if (bars.current.join() !== "/") problems.push(`the Top bar's current link should be "/" only, got ${bars.current.join(",")}`);
+if (!bars.oneRow) problems.push("the Top bar's links do not sit on one row with the brand at phone width");
+if (bars.dividers !== 2) problems.push(`the Top bar has ${bars.dividers} decorative strong dividers, expected 2`);
+if (!bars.footer || bars.footLink !== "/writing") problems.push(`the Footer bar is not a footer landmark with its link through Next Link (${JSON.stringify(bars)})`);
+if (!bars.stacked) problems.push("the Footer bar's texts do not stack at phone width");
 if (!navigation.nextFirstOnPhone) problems.push("the Pager does not stack next-first at phone width");
 if (navigation.pagerLinks !== 2) problems.push(`the Pager rendered ${navigation.pagerLinks} links through Next Link; expected 2`);
 // Cell field: the mask works (live cells in the token colour, gaps transparent), the active field runs,
@@ -353,4 +376,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the dots are one layer on html::before and run over Back panels on and off the grid at two scroll offsets while a panel in a transformed ancestor is plain; the Cell field paints live cells in the token colour over a transparent gap in both tones and both themes, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Top bar is a header landmark with a labelled navigation, two decorative strong dividers, one current link and one row on phones, the Footer bar a footer landmark whose texts stack on phones; the dots are one layer on html::before and run over Back panels on and off the grid at two scroll offsets while a panel in a transformed ancestor is plain; the Cell field paints live cells in the token colour over a transparent gap in both tones and both themes, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);

@@ -411,6 +411,95 @@
     }
   }
 
+  /* --- Top bar --------------------------------------------------------------------------------- */
+  /* Brand at the start, links at the end, between two strong dividers gap/md from the bar; the brand and
+     the links are indented space/400 from the ends of the lines. No surface, no box, not sticky; one row
+     at every width (if the links do not fit, there are too many). */
+  .ht-top-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-gap-md);
+  }
+  .ht-top-bar__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ht-gap-lg);
+    padding-inline: var(--ht-space-400);
+    min-inline-size: 0;
+  }
+  .ht-top-bar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ht-gap-sm);
+    color: var(--ht-color-text-primary);
+    text-decoration: none;
+    white-space: nowrap;
+    font-family: var(--ht-ui-label-font-family);
+    font-size: var(--ht-ui-label-font-size);
+    font-weight: var(--ht-ui-label-font-weight);
+    line-height: var(--ht-ui-label-line-height);
+    letter-spacing: var(--ht-ui-label-letter-spacing);
+    text-transform: var(--ht-ui-label-text-transform);
+  }
+  .ht-top-bar__brand:focus-visible {
+    outline: var(--ht-border-width-thick) solid var(--ht-color-border-focus);
+    outline-offset: var(--ht-space-50);
+  }
+  .ht-top-bar__mark {
+    display: inline-block;
+    inline-size: var(--ht-space-400);
+    block-size: var(--ht-space-400);
+    flex: none;
+  }
+  .ht-top-bar__links {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--ht-gap-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* --- Footer bar ------------------------------------------------------------------------------ */
+  /* A strong divider above, the name at the start, one line at the end, gap/md apart; small muted text,
+     one link allowed in the line. On phones the texts stack, name first (640 is layout/breakpoint/md). */
+  .ht-footer-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-gap-md);
+  }
+  .ht-footer-bar__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--ht-gap-lg);
+    color: var(--ht-color-text-muted);
+    font-family: var(--ht-ui-meta-font-family);
+    font-size: var(--ht-ui-meta-font-size);
+    font-weight: var(--ht-ui-meta-font-weight);
+    line-height: var(--ht-ui-meta-line-height);
+    letter-spacing: var(--ht-ui-meta-letter-spacing);
+    text-transform: var(--ht-ui-meta-text-transform);
+  }
+  .ht-footer-bar__line {
+    text-align: end;
+  }
+  .ht-footer-bar__line a {
+    color: var(--ht-color-text-link);
+  }
+  @media (max-width: 640px) {
+    .ht-footer-bar__bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--ht-space-100);
+    }
+    .ht-footer-bar__line {
+      text-align: start;
+    }
+  }
+
   /* --- Card ------------------------------------------------------------------------------------ */
   /* The outer box reserves room for the offset (right and bottom, by decoration/card-offset) so the
      layout box and the visual box are the same; a consumer never adds the offset to a gap. The surface

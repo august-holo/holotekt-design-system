@@ -115,6 +115,25 @@
       ],
       "summary": "A glider on a five by five cell field, with the word beneath."
     },
+    "TopBar": {
+      "level": "molecule",
+      "title": "Top bar",
+      "slug": "top-bar",
+      "madeOf": [
+        "NavLink",
+        "Divider"
+      ],
+      "summary": "The bar at the top of every page: who this is, and where else to go."
+    },
+    "FooterBar": {
+      "level": "molecule",
+      "title": "Footer bar",
+      "slug": "footer-bar",
+      "madeOf": [
+        "Divider"
+      ],
+      "summary": "The bar at the bottom of every page: the site's name and one line."
+    },
     "ThumbnailList": {
       "level": "organism",
       "title": "Thumbnail list",

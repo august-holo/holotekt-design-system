@@ -13,6 +13,8 @@ export { Icon, type IconProps, type IconName } from "./Icon";
 export { NavLink, type NavLinkProps } from "./NavLink";
 export { Loader, type LoaderProps } from "./Loader";
 export { Pager, type PagerProps, type PagerSide } from "./Pager";
+export { TopBar, type TopBarProps, type TopBarLink } from "./TopBar";
+export { FooterBar, type FooterBarProps } from "./FooterBar";
 // Layout helpers: no look of their own; space from the parent's gap; only the named steps.
 export { Container, type ContainerProps } from "./Container";
 export { Stack, type StackProps } from "./Stack";

@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { AccentBar, BackPanel, Button, Card, CellField, Cluster, Container, Divider, Grid, Loader, NavLink, Pager, Section, Stack } from "holotekt-design-system/components";
+import { AccentBar, BackPanel, Button, Card, CellField, Cluster, Container, Divider, FooterBar, Grid, Loader, NavLink, Pager, Section, Stack, TopBar } from "holotekt-design-system/components";
 import { Rows } from "./rows";
 
 export default function Page() {
   return (
+    <Container>
+    <TopBar brand="Consumer fixture" mark={<span style={{ display: "block", inlineSize: "100%", blockSize: "100%", background: "var(--ht-color-accent-default)" }} />} links={[{ href: "/", label: "Home", current: true }, { href: "/work", label: "Work" }]} linkComponent={Link} className="fixture-top-bar" />
     <Container as="main" className="fixture-main">
       <Stack gap="section">
         <Stack gap="lg" className="fixture-stack">
@@ -95,6 +97,8 @@ export default function Page() {
           </Section>
         </Stack>
       </Stack>
+    </Container>
+    <FooterBar name="fixture.test" className="fixture-footer-bar">Writing at <Link href="/writing">the blog</Link></FooterBar>
     </Container>
   );
 }

@@ -54,7 +54,7 @@ export type Block =
   | { kind: "strip"; example: LiveId; label: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -508,7 +508,7 @@ export function homePage(): Page {
 // Levels, parts and summaries come from src/components/levels.json through dist/components.json;
 // the when-to-use rows, rules and examples mirror each component's Figma sheet.
 
-export const COMPONENT_PAGES = ["accent-bar", "button", "card", "back-panel", "cell-field", "divider", "icon", "nav-link", "thumbnail", "loader", "pager", "thumbnail-row", "thumbnail-list"] as const;
+export const COMPONENT_PAGES = ["accent-bar", "button", "card", "back-panel", "cell-field", "divider", "icon", "nav-link", "thumbnail", "loader", "pager", "top-bar", "footer-bar", "thumbnail-row", "thumbnail-list"] as const;
 export type ComponentSlug = (typeof COMPONENT_PAGES)[number];
 
 type WhenRow = { when: string; use: Part[] };
@@ -768,6 +768,45 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "Reduced motion: the hover state appears without animating.",
     ],
     examples: [{ kind: "live", example: "thumbnail-states", label: "At rest, hovered, focused as a link, and empty before the image loads", code: `<Thumbnail src="/images/evidence.png" alt="An orange disc" href="/work/evidence" />` }],
+  },
+  "top-bar": {
+    when: [
+      { when: "Starting any page of a site", use: [ref("TopBar"), { text: ", once, above everything" }] },
+      { when: "Linking to the site's few main pages", use: [{ text: "Nav links", href: "/components/nav-link" }, { text: " inside the Top bar, at the end" }] },
+      { when: "Introducing the page itself", use: [{ text: "Page opener", href: "/patterns/page-opener" }, { text: " or " }, { text: "Page header", href: "/patterns/page-header" }, { text: ", below the Top bar" }] },
+      { when: "A site with more than about five destinations", use: [{ text: "Not this. That needs a navigation pattern, which the system does not have yet." }] },
+    ],
+    rules: [
+      "Brand at the start, links at the end, between two strong dividers: one above the bar and one below, gap/md from it. The brand and the links are indented space/400 from the ends of the lines, so the lines run past them. Nothing else.",
+      "The brand is the site's name in ui/label, with an optional mark before it (a slot the size of space/400; the system ships no mark). It links to the home page.",
+      "Links are Nav links with no arrow, gap/lg apart. The current page is marked current.",
+      "It spans the page container and sits on the page background. No surface, no box, no shadow, and it does not stick while scrolling. The page margin stays above the top line; the component adds no space of its own outside its lines.",
+      "On phones it stays one row. If the links do not fit, there are too many.",
+      "It is the page's header landmark and the links are a navigation landmark with a label, so it sits directly in the page, outside main.",
+    ],
+    examples: [
+      { kind: "live", example: "top-bar-default", label: "The default: mark, name, one link", code: `<TopBar brand="Augustine von Trapp" mark={<Mark />} links={[{ href: "/contact", label: "Contact" }]} linkComponent={Link} />` },
+      { kind: "live", example: "top-bar-three-links", label: "Three links, one current", code: `<TopBar brand="Augustine von Trapp" mark={<Mark />} links={[{ href: "/work", label: "Work", current: true }, { href: "/writing", label: "Writing" }, { href: "/contact", label: "Contact" }]} linkComponent={Link} />` },
+      { kind: "live", example: "top-bar-no-mark", label: "No mark", code: `<TopBar brand="Augustine von Trapp" links={[{ href: "/contact", label: "Contact" }]} />` },
+    ],
+  },
+  "footer-bar": {
+    when: [
+      { when: "Ending any page of a site", use: [ref("FooterBar"), { text: ", once, below everything" }] },
+      { when: "Pointing to one related place (a blog, a source repository)", use: [{ text: "The line at the end of the Footer bar" }] },
+      { when: "A footer with columns of links", use: [{ text: "Not this. Keep the footer to one row." }] },
+    ],
+    rules: [
+      "A strong divider above, the site's name at the start, one line at the end, gap/md apart. Nothing else.",
+      "Both texts are small (ui/meta) and text/muted. The line at the end may contain one link.",
+      "It spans the page container and sits on the page background.",
+      "On phones the two texts stack, name first.",
+      "It is the page's footer landmark, so it sits directly in the page, outside main.",
+    ],
+    examples: [
+      { kind: "live", example: "footer-bar-default", label: "The default: name at the start, one line at the end", code: `<FooterBar name="augustinevontrapp.com">Writing at creatingwithsystems.com</FooterBar>` },
+      { kind: "live", example: "footer-bar-link", label: "The line holding its one link", code: `<FooterBar name="augustinevontrapp.com">\n  Writing at <a href="https://creatingwithsystems.com">creatingwithsystems.com</a>\n</FooterBar>` },
+    ],
   },
   "thumbnail-row": {
     when: [

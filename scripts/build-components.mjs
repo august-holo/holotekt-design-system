@@ -167,6 +167,8 @@ const byClass = [
   ["ht-thumbnail", "Thumbnail"],
   ["ht-card", "Card"],
   ["ht-back-panel", "BackPanel"],
+  ["ht-top-bar", "TopBar"],
+  ["ht-footer-bar", "FooterBar"],
   ["ht-divider", "Divider"],
 ];
 const componentFor = (selector) => {
