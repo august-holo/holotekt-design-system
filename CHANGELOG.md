@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.20.1] - 2026-11-28
+
 ### Changed
 - **The Page opener pattern changed shape.** Band, frame and edge are gone. One layout: a Back panel that
   runs off the page's start edge and stops 26 cells short of the container's end, two bands of cells at the
