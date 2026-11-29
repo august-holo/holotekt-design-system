@@ -10,5 +10,9 @@
   {
     "token": "color.surface.cell",
     "reason": "Decoration; no text sits on it."
+  },
+  {
+    "token": "color.surface.cell-moss",
+    "reason": "Decorative cells; nothing sits on them."
   }
 ]

@@ -117,6 +117,11 @@
         "$type": "color",
         "$value": "{color.straw.100}",
         "$description": "A Back panel that holds a note in a person's own words. Decoration: not a status colour."
+      },
+      "cell-moss": {
+        "$type": "color",
+        "$value": "{color.green.500}",
+        "$description": "A decorative green for cells, for a product that wants its fields green. Decoration, not the done status: nothing sits on it."
       }
     },
     "border": {

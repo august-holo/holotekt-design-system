@@ -7,6 +7,21 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- Colour role `surface/cell-moss`, light `green/500` and dark `green/600`: a decorative green for cells, so
+  a product whose fields should be green does not borrow `status/done/fill`. Exempt from the contrast
+  pairs (decorative cells; nothing sits on them).
+
+### Changed
+- **The Page header pattern changed shape.** The order is now a back link, the cell rule, then the title,
+  and the hairline is gone: the cells lead into the page instead of underlining it. The rule sits gap/md
+  below the back link, the title space/600 below the rule, and the page's own content space/600 below the
+  title. Titles wrap where they wrap, so the baseline step from the old order is gone with it.
+- Both pattern pages say what a product may tune and what it may not, and the Patterns index says that a
+  component is exact everywhere while a pattern fixes its parts and their order.
+- Status roles are not for cells: the Cell field page, its colour examples and its stories use
+  `surface/cell-moss` where they used to borrow a status colour.
+
 ## [0.22.0] - 2026-11-28
 
 ### Added

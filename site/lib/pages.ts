@@ -754,10 +754,10 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
         title: "Colours",
         blocks: [
           { kind: "p", text: "The tone picks the role: default is surface/cell, quiet is surface/cell-quiet. The public custom properties --ht-cell-field-color and --ht-cell-field-color-active override it, set in CSS or through the color and activeColor props. Each takes one colour or a list of two to four: a list is a range, spread across the field from the top left to the bottom right, and each cell takes the colour at its position. Without activeColor the moving colour is the still colour. Values should be the system's colour variables; the consumer rules still forbid raw colour values in a site." },
-          { kind: "live", example: "cell-field-colours", label: "The default tone; the quiet tone, with text; one colour, status/working/subtle; and a range from status/working/subtle to status/done/subtle", code: `<CellField />\n<CellField tone="quiet">…</CellField>\n<CellField color="var(--ht-color-status-working-subtle)" />\n<CellField active color={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} />` },
+          { kind: "live", example: "cell-field-colours", label: "The default tone; the quiet tone, with text; a product's own colour, surface/cell-moss; and a range from the default to the green", code: `<CellField />\n<CellField tone="quiet">…</CellField>\n<CellField color="var(--ht-color-surface-cell-moss)" />\n<CellField active color={["var(--ht-color-surface-cell)", "var(--ht-color-surface-cell-moss)"]} />` },
           { kind: "list", items: [
             "The four contrast pairs cover the quiet tone only, still. With any other colour, text on a still field must reach 4.5:1 against the darkest colour in the range, and that is the site's job to check.",
-            "The default tone is not a status colour. A site may pass a status role's subtle colour when the field belongs to something with that status.",
+            "Status roles are not for cells. A product that wants another cell colour uses a decoration role: surface/cell-moss is the system's green for fields, for a product whose cells should be green. A status colour means status, and a field is decoration.",
             "A plain colour eases when the tone or the colour changes; a range switches without easing.",
           ] },
         ],
@@ -1065,7 +1065,7 @@ export const PATTERNS = ["page-opener", "page-header", "content-arriving", "card
 export type PatternSlug = (typeof PATTERNS)[number];
 
 type PatternLayout = { name: string; when: string; example: LiveId };
-type Pattern = { title: string; role: string; when: { when: string; use: Part[] }[]; layouts: PatternLayout[]; inPage: { example: LiveId; when: string }; phone?: { example: LiveId; when: string }; behaviour: string[]; rules: string[]; parts: Part[]; snippet: string; from?: { text: string; href: string } };
+type Pattern = { title: string; role: string; when: { when: string; use: Part[] }[]; layouts: PatternLayout[]; inPage: { example: LiveId; when: string }; phone?: { example: LiveId; when: string }; behaviour: string[]; rules: string[]; mayChange?: { may: string[]; mayNot: string[] }; parts: Part[]; snippet: string; from?: { text: string; href: string } };
 const PATTERN_TITLES: Record<PatternSlug, string> = { "page-opener": "Page opener", "page-header": "Page header", "content-arriving": "Content arriving", "card-holding-a-layout": "A card holding a layout" };
 const pattern = (slug: PatternSlug): Part => ({ text: PATTERN_TITLES[slug], href: `/patterns/${slug}` });
 
@@ -1097,6 +1097,19 @@ const PATTERN_INFO: Record<PatternSlug, Pattern> = {
       "Text never sits on moving cells.",
       "The panel is a Back panel: no offset, no border, and it sits directly on the page (not inside anything that forms a stacking context).",
     ],
+    mayChange: {
+      may: [
+        "The cells' colour, through a decoration role such as surface/cell-moss. Never a status colour.",
+        "Whether the bands run on, as here, or run for a moment after the page loads and then settle.",
+        "The label, the heading and the intro, and the few links that may follow them.",
+      ],
+      mayNot: [
+        "The shape: a Back panel off the page's start edge, two bands at the container width crossing its end edge, the text between them.",
+        "The h1 in heading/display, one per page.",
+        "Text on the panel, never on the cells.",
+        "The anchored ends of the bands.",
+      ],
+    },
     parts: [{ text: "Back panel", href: "/components/back-panel" }, { text: " · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, default tone, anchored) × 2 · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · heading/display · reading/body · space/500 · space/700 · gap/lg" }],
     snippet: `import { BackPanel, CellField, Stack } from "holotekt-design-system/components";
 import "./page-opener.css";
@@ -1142,48 +1155,48 @@ export function PageOpener() {
   },
   "page-header": {
     title: "Page header",
-    role: "The quieter introduction at the top of an inner page: a way back, the page's name, and a rule of cells that ends the header.",
+    role: "The quieter introduction at the top of an inner page: a way back, a rule of cells, and the page's name.",
     when: [
       { when: "Opening a case study, an article or any inner page", use: [{ text: "Page header" }] },
-      { when: "The page has something to say before its content (an intro, facts, a summary)", use: [{ text: "Put it after the rule. That is the page's content, not part of this pattern." }] },
+      { when: "The page has something to say before its content (an intro, facts, a summary)", use: [{ text: "Put it after the title. That is the page's content, not part of this pattern." }] },
       { when: "A utility page (contact, legal)", use: [{ text: "Page header, title only: no field" }] },
       { when: "Opening the landing page", use: [pattern("page-opener"), { text: ", not this" }] },
     ],
     layouts: [
-      { name: "The pattern", when: "Back link, title, and the field as a rule across the full width of the page container, with a hairline beneath. The pattern ends at the rule.", example: "page-header-rule" },
-      { name: "Title only", when: "The back link and the title alone. Pick it for a utility page, where the field is left off.", example: "page-header-title" },
+      { name: "The pattern", when: "A back link, the rule of cells across the full width of the page container, then the title. The cells lead into the page instead of underlining it.", example: "page-header-rule" },
+      { name: "Title only", when: "The back link and the title alone, with no field. Pick it for a utility page.", example: "page-header-title" },
     ],
-    inPage: { example: "page-header-in-page", when: "On an inner page with the Top bar, placeholder content after the rule, and the Footer bar, at normal spacing. Everything after the hairline belongs to the page." },
+    inPage: { example: "page-header-in-page", when: "On an inner page with the Top bar, the page's own content below the title, and the Footer bar, at normal spacing." },
     behaviour: [
-      "The rule is a Cell field (fill, default tone, anchored) 4 cells tall across the full width of the page container, not the reading width, with a hairline Divider beneath it. It does a divider's job: it ends the header. It runs for as long as the page is open, and the anchored ends hold both extremes however the cells between them come and go. With reduced motion it never moves.",
-      "Three equal steps of space/600 (32px): from the bottom of the title's letters to the top of the field; the field itself; from the bottom of the field to the hairline. The first is measured from the title's baseline, not its line box: in heading/1 about 0.23em of the line box sits below the baseline, so the title's margin is space/600 less that.",
-      "What follows the rule belongs to the page: an intro, facts, the first section. The pattern does not prescribe it. gap/lg separates it from the hairline.",
+      "The rule is a Cell field (fill, anchored, the default colour) 4 cells tall across the full width of the page container, not the reading width, gap/md below the back link. It keeps running for as long as the page is open; with reduced motion it never moves and shows one frame.",
+      "The anchored ends hold both extremes however the cells between them come and go, so the rule spans the container and lines up with the Top bar's line above it.",
+      "The title sits space/600 below the rule, capped at the reading width, and wraps where it wraps: no manual line breaks. The page's own content starts space/600 below it.",
     ],
     rules: [
-      "Order: a back link (Nav link, arrow before), the title, the rule. The pattern ends at the rule. The rule is anchored: a fixed 2 by 2 block at each end.",
-      "No card and no offset in the header.",
+      "Order: a back link (Nav link, arrow before), the cell rule, the title. Then the page's own content. No hairline.",
       "The title is the page's only h1, in heading/1. heading/display belongs to the Page opener.",
-      "One per page, at the top. On utility pages use the title alone.",
+      "One per page, at the top. On a utility page use the back link and the title alone.",
+      "No card and no offset in the header.",
     ],
-    parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, default tone, anchored) · " }, { text: "Divider", href: "/components/divider" }, { text: " (hairline) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · heading/1 · space/600 · gap/lg" }],
-    snippet: `import { CellField, Divider, NavLink, Stack } from "holotekt-design-system/components";
-
-// In heading/1, 0.23em of the line box sits below the baseline; the step to the field is measured from the baseline.
-const titleToField = "calc(var(--ht-space-600) - 0.23em)";
+    mayChange: {
+      may: ["The cells' colour, through a decoration role such as surface/cell-moss. Never a status colour.", "Whether the cells run for a moment after the page loads and then settle, instead of running on."],
+      mayNot: ["The order: back link, rule, title.", "The h1 in heading/1.", "The anchored ends.", "Putting text on the cells."],
+    },
+    parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, anchored) · heading/1 · gap/md · space/600" }],
+    snippet: `import { CellField, NavLink } from "holotekt-design-system/components";
 
 export function PageHeader() {
   return (
     <div>
-      <Stack gap="md">
-        <div><NavLink href="/" arrow="before">Home</NavLink></div>
-        <h1 className="ht-heading-1" style={{ margin: 0, marginBlockEnd: titleToField, maxInlineSize: "var(--ht-layout-width-reading)" }}>Designing end-to-end user flows</h1>
-      </Stack>
-      {/* the rule: leave the field and the hairline off on a utility page */}
+      <div style={{ marginBlockEnd: "var(--ht-gap-md)" }}>
+        <NavLink href="/work" arrow="before">Work</NavLink>
+      </div>
+      {/* the rule: leave the field out on a utility page */}
       <CellField anchored active style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
-      <Divider />
+      <h1 className="ht-heading-1" style={{ margin: 0, maxInlineSize: "var(--ht-layout-width-reading)" }}>Designing end-to-end user flows</h1>
     </div>
   );
-  // whatever the page needs first (an intro, facts, a summary) follows, gap/lg below the hairline
+  // the page's own content follows, space/600 below the title
 }`,
   },
   "content-arriving": {
@@ -1252,6 +1265,15 @@ export function patternPage(slug: PatternSlug): Page {
   if (p.phone) page.blocks.push({ kind: "h2", text: "On a phone" }, { kind: "p", text: p.phone.when }, { kind: "strip", example: p.phone.example, label: `${p.title} at 390 wide` });
   page.blocks.push({ kind: "h2", text: "Behaviour" }, { kind: "list", items: p.behaviour });
   page.blocks.push({ kind: "h2", text: "Rules" }, { kind: "list", items: p.rules });
+  if (p.mayChange)
+    page.blocks.push(
+      { kind: "h2", text: "What a product may change" },
+      { kind: "p", text: "A component is the same everywhere. A pattern fixes its parts and their order, and says what a product may tune." },
+      { kind: "h3", text: "May change" },
+      { kind: "list", items: p.mayChange.may },
+      { kind: "h3", text: "May not change" },
+      { kind: "list", items: p.mayChange.mayNot },
+    );
   page.blocks.push({ kind: "h2", text: "Parts it uses" }, { kind: "p", text: "Only released components and text styles. A pattern is guidance: nothing here is added to the package." }, { kind: "rows", headless: true, columns: ["Parts"], cells: [{ basis: READING, grow: 1 }], rows: [[{ parts: p.parts }]] });
   page.blocks.push({ kind: "h2", text: "Snippet" }, { kind: "p", text: "Copy this into the product; nothing is imported for the pattern itself beyond the components it names.", muted: true }, { kind: "md", markdown: ["```tsx", p.snippet, "```"].join("\n") });
   if (p.from) page.blocks.push({ kind: "links", items: [{ text: `${p.from.text} →`, href: p.from.href }] });
@@ -1276,6 +1298,7 @@ export function patternsIndexPage(): Page {
         [{ text: "Becomes a component when" }, { text: "Two products use it the same way." }],
         [{ text: "Pattern or template" }, { text: "A pattern is one part of a page, described by the system. A template is a whole page layout, owned by a product. Templates and pages still belong to products." }],
         [{ text: "Judged on the page" }, { text: "A pattern that looks right alone can sit badly on a page. Every pattern page shows it on a whole page, with the Top bar, what follows, and the Footer bar; judge it there, not alone." }],
+        [{ text: "Flexible, where components are exact" }, { text: "A component is the same everywhere. A pattern fixes its parts and their order, and says what a product may tune (colour, motion) and what it may not. Each pattern page lists both." }],
       ] },
       { kind: "h2", text: "The patterns" },
       { kind: "p", text: "Two of them open pages: the Page opener for the landing page, the Page header for every other page." },

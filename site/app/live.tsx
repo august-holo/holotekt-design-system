@@ -186,8 +186,8 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
     <Cluster gap="lg">
       <CellField style={fieldBox} />
       <CellField tone="quiet" style={fieldBox}><span className="ht-ui-body">Quiet, with text</span></CellField>
-      <CellField color="var(--ht-color-status-working-subtle)" style={fieldBox} />
-      <CellField active color={["var(--ht-color-status-working-subtle)", "var(--ht-color-status-done-subtle)"]} style={fieldBox} />
+      <CellField color="var(--ht-color-surface-cell-moss)" style={fieldBox} />
+      <CellField active color={["var(--ht-color-surface-cell)", "var(--ht-color-surface-cell-moss)"]} style={fieldBox} />
     </Cluster>
   ),
   "cell-field-frame-padding": () => (

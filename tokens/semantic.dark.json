@@ -94,6 +94,10 @@
       "panel-note": {
         "$type": "color",
         "$value": "{color.straw.900}"
+      },
+      "cell-moss": {
+        "$type": "color",
+        "$value": "{color.green.600}"
       }
     },
     "border": {
