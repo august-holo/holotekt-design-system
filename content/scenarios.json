@@ -158,6 +158,26 @@
           "token": "surface/dot"
         }
       ]
+    },
+    {
+      "when": "Setting a region into the page",
+      "use": [
+        {
+          "token": "surface/panel"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "token": "surface/panel-tint"
+        },
+        {
+          "text": ", "
+        },
+        {
+          "token": "surface/panel-note"
+        }
+      ]
     }
   ],
   "typography": [

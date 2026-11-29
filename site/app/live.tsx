@@ -86,8 +86,17 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
     </div>
   ),
   "top-bar-no-mark": () => <TopBar brand="Augustine von Trapp" brandHref="#" links={[{ href: "#contact", label: "Contact" }]} />,
+  "top-bar-control": () => (
+    <div style={{ overflowX: "clip" }}>
+      <TopBar brand="Augustine von Trapp" brandHref="#" mark={mark} links={[{ href: "#work", label: "Work" }, { href: "#contact", label: "Contact" }]} end={<button type="button" style={{ font: "inherit", color: "var(--ht-color-text-link)", background: "none", border: 0, padding: "var(--ht-space-50) 0", cursor: "pointer" }}>Theme</button>} />
+    </div>
+  ),
   "footer-bar-default": () => <FooterBar name="augustinevontrapp.com">Writing at creatingwithsystems.com</FooterBar>,
-  "footer-bar-link": () => <FooterBar name="augustinevontrapp.com">Writing at <a href="#writing">creatingwithsystems.com</a></FooterBar>,
+  "footer-bar-link": () => (
+    <FooterBar name="augustinevontrapp.com">
+      <a href="#writing">creatingwithsystems.com</a> · <a href="#source">Source on GitHub</a>
+    </FooterBar>
+  ),
   "back-panel-beside-card": () => (
     <Cluster gap="lg">
       <BackPanel padding="card" style={{ flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>{panelCopy}</BackPanel>

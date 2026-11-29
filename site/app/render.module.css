@@ -362,4 +362,85 @@
   .prose {
     max-width: var(--ht-layout-width-reading);
   }
+
+  /* The page shell: the lead area (Page header, lede, facts band) at space/600, then the decision note,
+     then the sections at the section gap. The article's own gap is the space/700 the patterns ask for
+     between the band or the note and the first section. */
+  .article {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-space-700);
+  }
+  .lead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-space-600);
+  }
+  /* The facts band and the decision note: Back panels at the container width, padded space/500. */
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ht-space-700);
+    padding: var(--ht-space-500);
+  }
+  .fact {
+    flex: 1 1 calc(var(--ht-layout-width-reading) / 2.5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-space-200);
+    min-inline-size: 0;
+  }
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-space-200);
+    padding: var(--ht-space-500);
+  }
+  .noteText {
+    max-inline-size: var(--ht-layout-width-reading);
+    color: var(--ht-color-text-primary);
+  }
+  /* Equal columns on the page itself: the home page's "What's inside", and the showcase's text beside its picture. */
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ht-gap-lg);
+  }
+  .columnItem {
+    flex: 1 1 calc(var(--ht-layout-width-reading) / 2.5);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ht-gap-md);
+    min-inline-size: 0;
+  }
+  .columnText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ht-gap-sm);
+  }
+  .showcase {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--ht-space-700);
+    padding: var(--ht-space-500);
+  }
+  .showcaseImage {
+    flex: 0 1 calc(var(--ht-layout-width-reading) / 2.5);
+    aspect-ratio: 3 / 2;
+    background: var(--ht-color-surface-sunken);
+  }
+  /* The colour page's scenario rows: each role's colour before the role names. */
+  .swatchRow {
+    display: inline-flex;
+    gap: var(--ht-space-100);
+    margin-inline-end: var(--ht-space-300);
+    vertical-align: text-bottom;
+  }
+  .swatchOutlined {
+    inline-size: var(--ht-space-400);
+    block-size: var(--ht-space-400);
+    border: var(--ht-border-width-thin) solid var(--ht-color-border-subtle);
+  }
 }

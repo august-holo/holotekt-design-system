@@ -1,10 +1,11 @@
 /* The layer order, restated so it holds wherever the bundler places this file. */
 @layer tokens, base, components;
 
-/* The page shell: header, main column, footer. Every value is a token variable. */
+/* The page shell: the Top bar, the main column and the Footer bar, one section gap apart. Every value is
+   a token variable; the bars are the system's own components. */
 @layer components {
-  /* The shell is Container, Stack and Cluster from the package; this file adds only what is the site's:
-     the full height, the block padding and the rules above the footer and below the header. */
+  /* The shell is Container and Stack from the package; this file adds only what is the site's: the full
+     height, the block padding, the brand mark and the theme control. */
   .page {
     min-height: 100vh;
     padding-block: var(--ht-space-500) var(--ht-space-700);
@@ -14,46 +15,41 @@
   .column {
     flex: 1 0 auto;
   }
-  .header {
-    padding-block: var(--ht-space-300);
-    border-bottom: var(--ht-border-width-thin) solid var(--ht-color-border-divider);
+  /* Two bars, one shown at a time: the links do not fit at phone width (see site-nav.tsx). Hiding the
+     site's own wrapper is the site changing what it shows, not restyling the component. */
+  .phone {
+    display: none;
   }
-  .brand {
-    display: flex;
-    align-items: baseline;
-    gap: var(--ht-gap-sm);
-    color: inherit;
-    text-decoration: none;
+  @media (max-width: 640px) {
+    .wide {
+      display: none;
+    }
+    .phone {
+      display: block;
+    }
   }
-  .version {
-    color: var(--ht-color-text-muted);
+  /* The site's own mark in the Top bar's brand slot: the system ships no mark. */
+  .mark {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--ht-color-accent-default);
   }
-  .nav a,
-  .nav button {
-    color: var(--ht-color-text-secondary);
-    text-decoration: none;
+  /* The theme control in the Top bar's end slot: a button that reads as the links beside it. */
+  .toggle {
+    font: inherit;
+    color: var(--ht-color-text-link);
     background: none;
     border: 0;
-    padding: 0;
+    padding-block: var(--ht-space-50);
+    padding-inline: 0;
     cursor: pointer;
-    font: inherit;
   }
-  .nav a:hover,
-  .nav button:hover {
-    color: var(--ht-color-text-primary);
+  .toggle:hover {
+    color: var(--ht-color-text-link-hover);
+    text-decoration: underline;
   }
   .main {
     flex: 1 0 auto;
-  }
-  .footer {
-    padding-block: var(--ht-space-400);
-    border-top: var(--ht-border-width-thin) solid var(--ht-color-border-divider);
-  }
-  .footer a {
-    color: var(--ht-color-text-muted);
-    text-decoration: none;
-  }
-  .footer a:hover {
-    color: var(--ht-color-text-secondary);
   }
 }

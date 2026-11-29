@@ -22,8 +22,9 @@ import {
   type Token,
   type TokenData,
 } from "./data";
+import { PORTFOLIO_LIVE, PORTFOLIO_URL } from "./flags";
 
-export type Part = { text: string; href?: string } | { token: string; label?: string };
+export type Part = { text: string; href?: string } | { token: string; label?: string } | { swatches: string[] };
 export type Cell =
   | string
   | { text: string; swatch?: string; code?: boolean; className?: string; style?: Record<string, string>; muted?: boolean }
@@ -52,9 +53,22 @@ export type Block =
   | { kind: "live"; example: LiveId; label: string; code: string }
   /** A pattern example on a full-width strip of the page background, centred, with wide margins. */
   | { kind: "strip"; example: LiveId; label: string; wide?: boolean }
+  /** The facts band: a tinted Back panel of equal columns, a label over a line, at the top of a page that states facts. */
+  | { kind: "facts"; items: Fact[] }
+  /** The decision note: a note-toned Back panel, a label over the note at the reading width. Rendered only where a note exists. */
+  | { kind: "note"; label: string; text: string }
+  /** Equal columns on the page itself, each a heading, a line and a link. */
+  | { kind: "columns"; items: { title: string; text: string; link?: { text: string; href: string } }[] }
+  /** A place the system is used: a Back panel with a picture, a heading, a line and a link. */
+  | { kind: "showcase"; title: string; text: string; link: { text: string; href: string } }
+  /** The home page's opener: the Page opener pattern, with the links that follow its heading. */
+  | { kind: "opener"; label: string; heading: string; links: { text: string; href: string }[] }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["back-panel-nested", "cell-field-band", "top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-pattern", "page-opener-in-page", "page-opener-phone", "page-header-in-page", "content-arriving-in-page", "card-layout-in-page", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+/** One column of a facts band: a label over a line, written out or built from linked parts. */
+export type Fact = { label: string; text?: string; parts?: Part[] };
+
+export const LIVE_IDS = ["top-bar-control", "back-panel-nested", "cell-field-band", "top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-pattern", "page-opener-in-page", "page-opener-phone", "page-header-in-page", "content-arriving-in-page", "card-layout-in-page", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -62,8 +76,10 @@ export interface Page {
   title: string;
   description: string;
   blocks: Block[];
-  /** "foundation": eyebrow above the title, no lede. "component": eyebrow and lede. "bare": title only. Default: title and lede. */
-  template?: "foundation" | "component" | "pattern" | "bare" | "plain";
+  /** "home": the page opener carries the title; every other page opens with the Page header pattern and its lede. */
+  template?: "foundation" | "component" | "pattern" | "bare" | "plain" | "home";
+  /** Where the Page header's back link goes. Default: Home. */
+  back?: { text: string; href: string };
   /** For component pages: the atomic level, shown in the eyebrow and in llms.txt. */
   level?: Level;
 }
@@ -117,13 +133,20 @@ const scenarios = (): Record<Foundation, ScenarioRow[]> => JSON.parse(fs.readFil
 const READING = "var(--ht-layout-width-reading)";
 const LABEL = "calc(var(--ht-space-900) + var(--ht-space-800))"; // 160px, the mock's label column
 
+/** The swatches for a colour scenario row: one square per role named in the row, in the order it names them. */
+const rowSwatches = (use: Part[]): Part[] => {
+  const roles = use.flatMap((p) => ("token" in p ? [p.token] : []));
+  return roles.length ? [{ swatches: roles.map((t) => `var(--ht-color-${t.replace(/\//g, "-")})`) }] : [];
+};
+
 function scenarioTable(kind: Foundation): Block {
   return {
     kind: "rows",
     columns: ["When you are…", "Use"],
     strongRule: true,
     cells: [{ basis: `calc(${READING} * 0.4)`, grow: 28 }, { basis: READING, grow: 72 }],
-    rows: scenarios()[kind].map((r) => [{ text: r.when }, { parts: r.use }]),
+    // The colour page shows each role's colour before the names; the other foundations name no colours.
+    rows: scenarios()[kind].map((r) => [{ text: r.when }, { parts: kind === "color" ? [...rowSwatches(r.use), ...r.use] : r.use }]),
   };
 }
 
@@ -464,7 +487,7 @@ export function foundationPage(kind: Foundation): Page {
   const info = FOUNDATION_INFO[kind];
   const data = tokenData();
   const published = { color: data.tokens.some((t) => t.type === "color"), typography: data.tokens.some((t) => t.type === "typography"), spacing: data.tokens.some((t) => t.base === "spacing"), shape: data.tokens.some((t) => t.base === "shape") }[kind];
-  const page: Page = { route: `/foundations/${kind}`, title: info.title, description: info.description, template: "foundation", blocks: [] };
+  const page: Page = { route: `/foundations/${kind}`, title: info.title, description: info.description, template: "foundation", back: { text: "Foundations", href: "/foundations" }, blocks: [] };
   if (!published) {
     page.blocks.push({ kind: "p", text: `Not published yet. Tokens for ${info.title.toLowerCase()} arrive with the ${info.session} session.` });
     return page;
@@ -474,6 +497,12 @@ export function foundationPage(kind: Foundation): Page {
   const i = FOUNDATIONS.indexOf(kind);
   const prev = i > 0 ? FOUNDATIONS[i - 1] : undefined;
   const next = i < FOUNDATIONS.length - 1 ? FOUNDATIONS[i + 1] : undefined;
+  // Only the colour page states facts worth a band; the other three open straight into their scenarios.
+  if (kind === "color") page.blocks.push({ kind: "facts", items: [
+    { label: "Roles", text: "Every colour is a role named for its job. Products use roles, never raw values." },
+    { label: "Modes", text: "Light and dark. Every role has a value in both." },
+    { label: "Contrast", text: "Every text role is checked against the surfaces it sits on. A role that cannot pass is listed with its reason." },
+  ] });
   page.blocks.push({ kind: "h2", text: "Scenarios and roles" }, scenarioTable(kind), ...samples);
   page.blocks.push({ kind: "details", id: "reference", summary: "Every token, with its value", blocks: reference });
   page.blocks.push({ kind: "pager", prev: prev && { text: foundationTitle(prev), href: `/foundations/${prev}` }, next: next && { text: foundationTitle(next), href: `/foundations/${next}` } });
@@ -487,19 +516,35 @@ export function foundationsIndexPage(): Page {
     title: "Foundations",
     description: "The four foundations of the system: color, typography, spacing and layout, shape and elevation.",
     template: "bare",
+    back: { text: "Home", href: "/" },
     blocks: [{ kind: "index", rows: FOUNDATIONS.map((k) => ({ title: foundationTitle(k), line: facts[k], href: `/foundations/${k}` })) }],
   };
 }
 
 export function homePage(): Page {
+  const v = version();
+  const wild: Block[] = PORTFOLIO_LIVE
+    ? [{ kind: "showcase", title: "augustinevontrapp.com", text: "The portfolio, rebuilt on the system: the Top bar, the Page opener, the Page header, and a Back panel for every case study step.", link: { text: "Visit the portfolio", href: PORTFOLIO_URL } }]
+    : [{ kind: "tiles", items: ["Coming soon", "Coming soon"] }];
   return {
     route: "/",
     title: "Holotekt Design System",
     description: "A design system for systemic designers.",
+    template: "home",
     blocks: [
-      { kind: "links", big: true, items: [{ text: "Foundations →", href: "/foundations" }, { text: "Components →", href: "/components" }, { text: "Getting started →", href: "/getting-started" }] },
-      { kind: "h3", text: "See it in the wild" },
-      { kind: "tiles", items: ["Coming soon", "Coming soon"] },
+      { kind: "opener", label: `holotekt design system · v${v}`, heading: "A design system for systemic designers.", links: [
+        { text: "Foundations", href: "/foundations" },
+        { text: "Components", href: "/components" },
+        { text: "Getting started", href: "/getting-started" },
+      ] },
+      { kind: "h2", text: "What's inside" },
+      { kind: "columns", items: [
+        { title: "Foundations", text: "Colour, typography, spacing and layout, shape and elevation. Each opens with the scenarios it covers and the roles that answer them.", link: { text: "Open foundations", href: "/foundations" } },
+        { title: "Components", text: "Atoms to organisms, each with when to use it, its rules, its props and the tokens it reads.", link: { text: "Open components", href: "/components" } },
+        { title: "Patterns", text: "How components combine to do one job on a page: the page opener, the page header, content arriving.", link: { text: "Open patterns", href: "/patterns" } },
+      ] },
+      { kind: "h2", text: "See it in the wild" },
+      ...wild,
     ],
   };
 }
@@ -783,19 +828,22 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       { when: "Linking to the site's few main pages", use: [{ text: "Nav links", href: "/components/nav-link" }, { text: " inside the Top bar, at the end" }] },
       { when: "Introducing the page itself", use: [{ text: "Page opener", href: "/patterns/page-opener" }, { text: " or " }, { text: "Page header", href: "/patterns/page-header" }, { text: ", below the Top bar" }] },
       { when: "A site with more than about five destinations", use: [{ text: "Not this. That needs a navigation pattern, which the system does not have yet." }] },
+      { when: "One control belongs beside the links, such as a theme toggle", use: [{ text: "The end slot, after the links" }] },
     ],
     rules: [
       "Brand at the start, links at the end, between two strong dividers: one above the bar and one below, gap/md from it. The brand and the links are indented space/400 from the ends of the lines, so the lines run past them. Nothing else.",
       "The brand is the site's name in ui/label, with an optional mark before it (a slot the size of space/400; the system ships no mark). It links to the home page.",
       "Links are Nav links with no arrow, gap/lg apart. The current page is marked current.",
+      "The end slot takes one control after the links, gap/lg from the last. One only, and nothing that belongs in the links: it is a control, not a destination. This site puts its theme toggle there.",
       "It spans the page container and sits on the page background. No surface, no box, no shadow, and it does not stick while scrolling. The page margin stays above the top line; the component adds no space of its own outside its lines.",
-      "On phones it stays one row. If the links do not fit, there are too many.",
+      "On phones it stays one row. If the links do not fit, there are too many: show fewer at that width, or none at all, in which case the bar is the brand and the control and no navigation landmark is rendered. This site does exactly that, because its brand and four links need twice the room a 390 screen has.",
       "It is the page's header landmark and the links are a navigation landmark with a label, so it sits directly in the page, outside main.",
     ],
     examples: [
       { kind: "live", example: "top-bar-default", label: "The default: mark, name, one link", code: `<TopBar brand="Augustine von Trapp" mark={<Mark />} links={[{ href: "/contact", label: "Contact" }]} linkComponent={Link} />` },
       { kind: "live", example: "top-bar-three-links", label: "Three links, one current. At phone width this name and three links do not fit on the row, and the last link falls off the end: that is the sign there are too many", code: `<TopBar brand="Augustine von Trapp" mark={<Mark />} links={[{ href: "/work", label: "Work", current: true }, { href: "/writing", label: "Writing" }, { href: "/contact", label: "Contact" }]} linkComponent={Link} />` },
       { kind: "live", example: "top-bar-no-mark", label: "No mark", code: `<TopBar brand="Augustine von Trapp" links={[{ href: "/contact", label: "Contact" }]} />` },
+      { kind: "live", example: "top-bar-control", label: "One control in the end slot, after the links", code: `<TopBar brand="Augustine von Trapp" links={links} end={<ThemeToggle />} />` },
     ],
   },
   "footer-bar": {
@@ -806,14 +854,14 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     ],
     rules: [
       "A strong divider above, the site's name at the start, one line at the end, gap/md apart. Nothing else.",
-      "Both texts are small (ui/meta) and text/muted. The line at the end may contain one link.",
+      "Both texts are small (ui/meta) and text/muted. The line at the end may contain up to two links, separated by a middle dot.",
       "It spans the page container and sits on the page background.",
       "On phones the two texts stack, name first.",
       "It is the page's footer landmark, so it sits directly in the page, outside main.",
     ],
     examples: [
       { kind: "live", example: "footer-bar-default", label: "The default: name at the start, one line at the end", code: `<FooterBar name="augustinevontrapp.com">Writing at creatingwithsystems.com</FooterBar>` },
-      { kind: "live", example: "footer-bar-link", label: "The line holding its one link", code: `<FooterBar name="augustinevontrapp.com">\n  Writing at <a href="https://creatingwithsystems.com">creatingwithsystems.com</a>\n</FooterBar>` },
+      { kind: "live", example: "footer-bar-link", label: "The line holding two links, the most it takes", code: `<FooterBar name="augustinevontrapp.com">\n  <a href="https://creatingwithsystems.com">creatingwithsystems.com</a> · <a href={REPO}>Source on GitHub</a>\n</FooterBar>` },
     ],
   },
   "thumbnail-row": {
@@ -870,7 +918,6 @@ const levelOf = (c: ComponentInfo): Level => {
   return l;
 };
 export const componentTitle = (slug: ComponentSlug) => componentBySlug(slug).title;
-const usedBy = (name: string) => componentData().components.filter((c) => c.madeOf.includes(name));
 const storyDocsId = (c: ComponentInfo) => `${levelOf(c).plural.toLowerCase()}-${c.title.toLowerCase().replace(/\s+/g, "-")}--docs`;
 /** A link to a component's page; the layout helpers share one page, with an anchor each. */
 const partLink = (c: ComponentInfo): Part => ({ text: c.title, href: c.group === "layout" ? `/components/layout#${c.slug}` : `/components/${c.slug}` });
@@ -920,18 +967,19 @@ export function componentPage(slug: ComponentSlug): Page {
   const level = levelOf(c);
   const doc = COMPONENT_DOCS[slug];
   const data = tokenData();
-  const page: Page = { route: `/components/${slug}`, title: c.title, description: c.summary, template: "component", level, blocks: [] };
+  const page: Page = { route: `/components/${slug}`, title: c.title, description: c.summary, template: "component", back: { text: "Components", href: "/components" }, level, blocks: [] };
   const i = COMPONENT_PAGES.indexOf(slug);
   const prev = i > 0 ? COMPONENT_PAGES[i - 1] : undefined;
   const next = i < COMPONENT_PAGES.length - 1 ? COMPONENT_PAGES[i + 1] : undefined;
   const parts = c.madeOf.map((n) => componentByName(n));
-  const users = usedBy(c.name);
-  const facts: Cell[][] = [
-    [{ text: "Level" }, { parts: [{ text: level.name, href: `/components#${level.plural.toLowerCase()}` }, { text: `. ${level.rule}` }] }],
-    [{ text: "Made of" }, { parts: parts.length ? joinParts(parts.map(partLink)) : [{ text: "Nothing else. Tokens only." }] }],
-  ];
-  if (users.length) facts.push([{ text: "Used by" }, { parts: joinParts(users.map(partLink)) }]);
-  page.blocks.push({ kind: "rows", headless: true, columns: ["What", "Value"], cells: [{ basis: LABEL, grow: 0 }, { basis: READING, grow: 1 }], rows: facts });
+  // The level sentence carries what the component is made of, so the band stays three columns.
+  const levelParts: Part[] = [{ text: level.name, href: `/components#${level.plural.toLowerCase()}` }, { text: `. ${level.rule}` }];
+  if (parts.length) levelParts.push({ text: " Made of " }, ...joinParts(parts.map(partLink)), { text: "." });
+  page.blocks.push({ kind: "facts", items: [
+    { label: "Level", parts: levelParts },
+    { label: "Import", text: `${c.name} from holotekt-design-system/components, with tokens.css, components.css and text-styles.css.` },
+    { label: "Storybook", text: "Stories cover every state, both themes and the accessibility checks." },
+  ] });
   page.blocks.push({ kind: "h2", text: "When to use it" });
   page.blocks.push({ kind: "rows", columns: ["When you are…", "Use"], strongRule: true, cells: [{ basis: `calc(${READING} * 0.4)`, grow: 28 }, { basis: READING, grow: 72 }], rows: doc.when.map((r) => [{ text: r.when }, { parts: r.use }]) });
   page.blocks.push({ kind: "h2", text: "Live examples" }, { kind: "p", text: "The real component, on the default page background, in the site's current theme.", muted: true }, ...doc.examples);
@@ -963,6 +1011,7 @@ export function componentsIndexPage(): Page {
     title: "Components",
     description: "React components built on the tokens, organised by atomic level: atoms, molecules and organisms. Import them from holotekt-design-system/components.",
     template: "bare",
+    back: { text: "Home", href: "/" },
     blocks,
   };
 }
@@ -987,12 +1036,14 @@ export function layoutPage(): Page {
     title: "Layout helpers",
     description: "Five helpers that place things: Container, Stack, Cluster, Grid and Section. They have no look of their own. A page uses them instead of writing its own margins, so spacing stays consistent.",
     template: "component",
+    back: { text: "Components", href: "/components" },
     level,
     blocks: [],
   };
-  page.blocks.push({ kind: "rows", headless: true, columns: ["What", "Value"], cells: [{ basis: LABEL, grow: 0 }, { basis: READING, grow: 1 }], rows: [
-    [{ text: "Group" }, { parts: [{ text: "Layout", href: "/components#layout" }, { text: `, beside the levels, not a level. ${level.rule}` }] }],
-    [{ text: "Made of" }, { parts: [{ text: "Nothing else, except " }, { text: "Section", href: "#section" }, { text: ", which is made of " }, { text: "Accent bar", href: "/components/accent-bar" }, { text: " and " }, { text: "Stack", href: "#stack" }] }],
+  page.blocks.push({ kind: "facts", items: [
+    { label: "Group", parts: [{ text: "Layout", href: "/components#layout" }, { text: `, beside the levels, not a level. ${level.rule} Only ` }, { text: "Section", href: "#section" }, { text: " is made of other components, the " }, { text: "Accent bar", href: "/components/accent-bar" }, { text: " and a " }, { text: "Stack", href: "#stack" }, { text: "." }] },
+    { label: "Import", text: "Container, Stack, Cluster, Grid and Section from holotekt-design-system/components, with tokens.css and components.css." },
+    { label: "Storybook", text: "Each helper has its own stories, in both themes and at phone width." },
   ] });
   page.blocks.push({ kind: "h2", text: "When to use it" });
   page.blocks.push({ kind: "rows", columns: ["When you are…", "Use"], strongRule: true, cells: [{ basis: `calc(${READING} * 0.4)`, grow: 28 }, { basis: READING, grow: 72 }], rows: [
@@ -1041,7 +1092,9 @@ export const PATTERNS = ["page-opener", "page-header", "content-arriving", "card
 export type PatternSlug = (typeof PATTERNS)[number];
 
 type PatternLayout = { name: string; when: string; example: LiveId };
-type Pattern = { title: string; role: string; when: { when: string; use: Part[] }[]; layouts: PatternLayout[]; inPage: { example: LiveId; when: string }; phone?: { example: LiveId; when: string }; behaviour: string[]; rules: string[]; parts: Part[]; snippet: string; from?: { text: string; href: string } };
+type Pattern = { title: string; role: string; when: { when: string; use: Part[] }[]; layouts: PatternLayout[]; inPage: { example: LiveId; when: string }; phone?: { example: LiveId; when: string }; behaviour: string[]; rules: string[]; parts: Part[]; usedBy: string; snippet: string; from?: { text: string; href: string } };
+/** Where the pattern is in use. The portfolio is named only once it has shipped on the system. */
+const usedByPortfolio = (here: string, there: string) => (PORTFOLIO_LIVE ? `${there} ${here}` : here);
 const PATTERN_TITLES: Record<PatternSlug, string> = { "page-opener": "Page opener", "page-header": "Page header", "content-arriving": "Content arriving", "card-holding-a-layout": "A card holding a layout" };
 const pattern = (slug: PatternSlug): Part => ({ text: PATTERN_TITLES[slug], href: `/patterns/${slug}` });
 
@@ -1073,6 +1126,7 @@ const PATTERN_INFO: Record<PatternSlug, Pattern> = {
       "The panel is a Back panel: no offset, no border, and it sits directly on the page (not inside anything that forms a stacking context).",
     ],
     parts: [{ text: "Back panel", href: "/components/back-panel" }, { text: " · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, default tone) × 2 · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · heading/display · reading/body · space/500 · space/700 · gap/lg" }],
+    usedBy: usedByPortfolio("This site's home page.", "augustinevontrapp.com, on its landing page, and"),
     snippet: `"use client";
 import { useEffect, useState } from "react";
 import { BackPanel, CellField, Stack } from "holotekt-design-system/components";
@@ -1147,6 +1201,7 @@ export function PageOpener() {
       "One per page, at the top. On utility pages use the title alone.",
     ],
     parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, still, default tone, anchored) · " }, { text: "Divider", href: "/components/divider" }, { text: " (hairline) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · heading/1 · space/600 · gap/lg" }],
+    usedBy: usedByPortfolio("Every inner page on this site.", "augustinevontrapp.com, on every page below the landing page, and"),
     snippet: `import { CellField, Divider, NavLink, Stack } from "holotekt-design-system/components";
 
 // In heading/1, 0.23em of the line box sits below the baseline; the step to the field is measured from the baseline.
@@ -1179,6 +1234,7 @@ export function PageHeader() {
     behaviour: ["The field moves in the default tone until the content arrives, then switches to the quiet tone and stops; the content fades in over the quiet, still field. With reduced motion the field never moves."],
     rules: ["Text sits only on the quiet tone, and only once the field is still.", "A loading state also needs words or a status message; the field alone is decoration.", "Say what arrived if it matters: the content, not a spinner, is the signal."],
     parts: [{ text: "Cell field", href: "/components/cell-field" }, { text: " (fill or frame, default then quiet), the content's own components" }],
+    usedBy: "Nothing in production yet. It is shown here and on the Cell field page.",
     snippet: `const [arrived, setArrived] = useState(false);
 // … setArrived(true) when the content is ready
 <CellField active={!arrived} tone={arrived ? "quiet" : "default"}>
@@ -1200,6 +1256,7 @@ export function PageHeader() {
     behaviour: ["On phones the grid collapses and the columns stack, in reading order."],
     rules: ["The card has no offset unless the group is the page's one flourish.", "Prose inside a card stays at the reading width.", "Space comes from the helpers' gaps, never from margins on the children."],
     parts: [{ text: "Card", href: "/components/card" }, { text: " · " }, { text: "Grid", href: "/components/layout#grid" }, { text: " · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · ui/body" }],
+    usedBy: "Nothing in production yet. It is shown here and on the Card page.",
     snippet: `<Card offset={false}>
   <Grid>
     {facts.map((f) => (
@@ -1222,11 +1279,11 @@ export function patternPage(slug: PatternSlug): Page {
   const i = PATTERNS.indexOf(slug);
   const prev = i > 0 ? PATTERNS[i - 1] : undefined;
   const next = i < PATTERNS.length - 1 ? PATTERNS[i + 1] : undefined;
-  const page: Page = { route: `/patterns/${slug}`, title: p.title, description: p.role, template: "pattern", blocks: [] };
-  page.blocks.push({ kind: "rows", headless: true, columns: ["What", "Value"], cells: [{ basis: LABEL, grow: 0 }, { basis: READING, grow: 1 }], rows: [
-    [{ text: "Kind" }, { parts: [{ text: "Pattern", href: "/patterns" }, { text: ": guidance, not code in the package. Built by each product from the snippet below." }] }],
-    [{ text: "Role" }, { text: p.role }],
-    [{ text: "Made of" }, { parts: p.parts }],
+  const page: Page = { route: `/patterns/${slug}`, title: p.title, description: p.role, template: "pattern", back: { text: "Patterns", href: "/patterns" }, blocks: [] };
+  page.blocks.push({ kind: "facts", items: [
+    { label: "Made of", parts: p.parts },
+    { label: "Used by", text: p.usedBy },
+    { label: "In the package", text: "No. A pattern is guidance; each product builds it from the snippet." },
   ] });
   page.blocks.push({ kind: "h2", text: "When to use it" });
   page.blocks.push({ kind: "rows", columns: ["When you are…", "Use"], strongRule: true, cells: [{ basis: `calc(${READING} * 0.4)`, grow: 28 }, { basis: READING, grow: 72 }], rows: p.when.map((r) => [{ text: r.when }, { parts: r.use }]) });
@@ -1238,7 +1295,6 @@ export function patternPage(slug: PatternSlug): Page {
   if (p.phone) page.blocks.push({ kind: "h2", text: "On a phone" }, { kind: "p", text: p.phone.when }, { kind: "strip", example: p.phone.example, label: `${p.title} at 390 wide` });
   page.blocks.push({ kind: "h2", text: "Behaviour" }, { kind: "list", items: p.behaviour });
   page.blocks.push({ kind: "h2", text: "Rules" }, { kind: "list", items: p.rules });
-  page.blocks.push({ kind: "h2", text: "Parts it uses" }, { kind: "p", text: "Only released components and text styles." }, { kind: "rows", headless: true, columns: ["Parts"], cells: [{ basis: READING, grow: 1 }], rows: [[{ parts: p.parts }]] });
   page.blocks.push({ kind: "h2", text: "Snippet" }, { kind: "p", text: "Copy this into the product; nothing is imported for the pattern itself beyond the components it names.", muted: true }, { kind: "md", markdown: ["```tsx", p.snippet, "```"].join("\n") });
   if (p.from) page.blocks.push({ kind: "links", items: [{ text: `${p.from.text} →`, href: p.from.href }] });
   page.blocks.push({ kind: "pager", prev: prev && { text: patternTitle(prev), href: `/patterns/${prev}` }, next: next && { text: patternTitle(next), href: `/patterns/${next}` } });
@@ -1251,6 +1307,7 @@ export function patternsIndexPage(): Page {
     title: "Patterns",
     description: "Repeatable compositions of components that solve a page-level job. A pattern is guidance: the system describes it, each product writes the code.",
     template: "bare",
+    back: { text: "Home", href: "/" },
     blocks: [
       { kind: "h2", text: "How patterns work" },
       { kind: "rows", headless: true, columns: ["Term", "Meaning"], cells: [{ basis: LABEL, grow: 0 }, { basis: READING, grow: 1 }], rows: [
@@ -1420,6 +1477,7 @@ Paste the block from [Rules for consuming sites](/consumer-rules) into your \`AG
 `;
   return {
     route: "/getting-started",
+  back: { text: "Home", href: "/" },
     title: "Getting started",
     description: "Install the package, import the right stylesheets and a component, choose a theme, set the page background, load the fonts and write breakpoints. The optional base, the adoption steps and the cascade layers. Everything before the first import.",
     blocks: [{ kind: "md", markdown: md.trim() }],
@@ -1430,6 +1488,7 @@ export function decisionsPage(): Page {
   const list = decisions();
   return {
     route: "/decisions",
+  back: { text: "Home", href: "/" },
     title: "Decisions",
     description: "Short notes on what was chosen, what was rejected and why. Newest first.",
     blocks: list.length ? [{ kind: "links", items: list.map((d) => ({ text: `${d.id}: ${d.title}`, href: `/decisions/${d.slug}`, note: `${d.date} · ${d.area}` })) }] : [{ kind: "p", text: "No decisions recorded yet." }],
@@ -1439,11 +1498,12 @@ export function decisionsPage(): Page {
 export function decisionPage(slug: string): Page | undefined {
   const d = decisions().find((x) => x.slug === slug);
   if (!d) return undefined;
-  return { route: `/decisions/${d.slug}`, title: `${d.id}: ${d.title}`, description: `Decided ${d.date}. Area: ${d.area}.`, blocks: [{ kind: "md", markdown: d.body }] };
+  return { route: `/decisions/${d.slug}`, title: `${d.id}: ${d.title}`, description: `Decided ${d.date}. Area: ${d.area}.`, back: { text: "Decisions", href: "/decisions" }, blocks: [{ kind: "md", markdown: d.body }] };
 }
 
 export const changelogPage = (): Page => ({
   route: "/changelog",
+  back: { text: "Home", href: "/" },
   title: "Changelog",
   description: `Every released version. The current version is ${version()}.`,
   blocks: [{ kind: "md", markdown: changelog().replace(/^# .*\n/, "").trim() }],
@@ -1451,6 +1511,7 @@ export const changelogPage = (): Page => ({
 
 export const consumerRulesPage = (): Page => ({
   route: "/consumer-rules",
+  back: { text: "Home", href: "/" },
   title: "Rules for consuming sites",
   description: "The block a site that uses this system pastes into its own AGENTS.md.",
   blocks: [{ kind: "md", markdown: consumerRules().replace(/^# .*\n/, "").trim() }],
@@ -1458,6 +1519,7 @@ export const consumerRulesPage = (): Page => ({
 
 export const accessibilityPage = (): Page => ({
   route: "/accessibility",
+  back: { text: "Home", href: "/" },
   title: "Accessibility",
   description: "Accessibility statement for the holotekt design system and this site.",
   blocks: [
@@ -1486,7 +1548,7 @@ export function pageForMarkdownSegments(segs: string[]): Page | undefined {
 
 // --- Markdown twin --------------------------------------------------------------------------------
 
-const partsText = (parts: Part[]) => parts.map((p) => ("token" in p ? `\`${p.label ?? p.token}\`` : p.href ? `[${p.text}](${abs(p.href)})` : p.text)).join("");
+const partsText = (parts: Part[]) => parts.map((p) => ("swatches" in p ? "" : "token" in p ? `\`${p.label ?? p.token}\`` : p.href ? `[${p.text}](${abs(p.href)})` : p.text)).join("");
 const cellText = (c: Cell): string => {
   if (typeof c === "string") return c.replace(/\|/g, "\\|");
   if ("parts" in c) return partsText(c.parts).replace(/\|/g, "\\|");
@@ -1552,6 +1614,21 @@ function blockMarkdown(b: Block, out: string[]) {
       break;
     case "strip":
       out.push(`*Live example on the site: ${b.label}.*`, "");
+      break;
+    case "facts":
+      out.push(...b.items.map((f) => `- **${f.label}:** ${f.parts ? partsText(f.parts) : (f.text ?? "")}`), "");
+      break;
+    case "note":
+      out.push(`> **${b.label}** ${b.text}`, "");
+      break;
+    case "columns":
+      out.push(...b.items.map((c) => `- **${c.title}:** ${c.text}${c.link ? ` [${c.link.text}](${abs(c.link.href)})` : ""}`), "");
+      break;
+    case "showcase":
+      out.push(`- **${b.title}:** ${b.text} [${b.link.text}](${abs(b.link.href)})`, "");
+      break;
+    case "opener":
+      out.push(b.label, "", ...b.links.map((l) => `- [${l.text}](${abs(l.href)})`), "");
       break;
     case "md":
       // Site links in Markdown blocks become absolute, like every other link in a twin.

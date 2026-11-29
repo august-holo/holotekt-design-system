@@ -7,6 +7,28 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `TopBar` takes `end`: one control after the links, gap/lg from the last. One only, and nothing that
+  belongs in the links. With no links at all the bar is the brand and the control, and no navigation
+  landmark is rendered.
+- `PageOpener` (the pattern's own code, not a package export) takes `intro={null}` and children, so a
+  landing page can leave the intro out and put a few links under its heading.
+
+### Changed
+- `FooterBar`: the line at the end may hold up to two links, where the rule said one.
+- **The design system's own site now runs on its own parts.** The local header and footer are gone: the
+  Top bar carries the brand, the four section links and the theme toggle in its `end` slot, and the Footer
+  bar carries the name with the version and the source link. The version chip has left the bar. The home
+  page opens with the Page opener (label, heading, three links, no intro yet) and adds "What's inside";
+  every other page opens with the Page header pattern, its intro sentence as a lede, and, where the page
+  states facts, a tinted Back panel of three columns. A note-toned Back panel is wired in for the decision
+  notes and renders nothing until there are notes to put in it. The colour page shows each role's colour
+  before the role names and gains the row for setting a region into the page.
+- The brand mark in the site's Top bar is the site's own 16px accent square. The system ships no mark.
+- At phone width the site shows a bar with no links: its brand and four links need about twice the room a
+  390 screen gives the bar, and a system component is never restyled from outside. Navigation there is the
+  home page and each page's back link until there is a navigation pattern.
+
 ## [0.21.1] - 2026-11-28
 
 ### Added

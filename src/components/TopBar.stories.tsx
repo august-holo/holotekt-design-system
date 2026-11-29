@@ -25,5 +25,7 @@ export const ThreeLinksOneCurrent: Story = { args: { links: three } };
 export const NoMark: Story = { args: { mark: undefined } };
 /** At phone width it stays one row. */
 export const Phone: Story = { args: { links: [{ href: "#work", label: "Work" }, { href: "#contact", label: "Contact" }] }, globals: { viewport: { value: "phone", isRotated: false } } };
+/** With a control in the end slot, gap/lg after the last link. One control only. */
+export const WithAControl: Story = { args: { links: three, end: <button type="button" style={{ font: "inherit", color: "var(--ht-color-text-link)", background: "none", border: 0, padding: "var(--ht-space-50) 0", cursor: "pointer" }}>Theme</button> } };
 /** Through a router's link, brand included, with a click handler. */
 export const WithRouterLink: Story = { args: { linkComponent: RouterLink, links: [{ href: "#work", label: "Work", onClick: fn() }, { href: "#contact", label: "Contact" }] } };

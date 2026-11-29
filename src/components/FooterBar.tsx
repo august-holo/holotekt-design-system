@@ -4,7 +4,7 @@ import { Divider } from "./Divider";
 export type FooterBarProps = {
   /** The site's name, at the start. */
   name: string;
-  /** The one line at the end. It may contain one link. */
+  /** The one line at the end. It may contain up to two links. */
   children?: ReactNode;
   /** Extra class names, added after the component's own. */
   className?: string;

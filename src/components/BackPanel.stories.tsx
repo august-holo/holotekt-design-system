@@ -42,6 +42,18 @@ export const Nested: Story = {
     </BackPanel>
   ),
 };
+/** The decision note as the docs site builds it: a label over the note at the reading width. The site renders this only where a note exists in the content. */
+export const DecisionNote: Story = {
+  args: { tone: "note", padding: "card", style: { maxWidth: "none" } },
+  render: (args) => (
+    <BackPanel {...args}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--ht-space-200)" }}>
+        <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Decision note</span>
+        <p className="ht-voice-human" style={{ margin: 0, maxInlineSize: "var(--ht-layout-width-reading)" }}>Placeholder: why this was chosen, what was tried and rejected, and what would change the decision.</p>
+      </div>
+    </BackPanel>
+  ),
+};
 /** No padding: the panel is exactly its content's box. */
 export const NoPadding: Story = { args: { padding: "none" } };
 /** Beside a Card: the panel is part of the sheet, the card an object on it. */

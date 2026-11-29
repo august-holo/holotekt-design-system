@@ -479,6 +479,13 @@
     block-size: var(--ht-space-400);
     flex: none;
   }
+  /* The links and the one optional control, gap/lg apart, at the end of the bar. */
+  .ht-top-bar__end {
+    display: flex;
+    align-items: center;
+    gap: var(--ht-gap-lg);
+    min-inline-size: 0;
+  }
   .ht-top-bar__links {
     display: flex;
     flex-wrap: nowrap;

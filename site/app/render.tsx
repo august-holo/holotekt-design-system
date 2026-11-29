@@ -6,7 +6,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Block, Cell, Page, Part } from "@/lib/pages";
 import { Live } from "./live";
-import { Pager, Section, Stack } from "../../src/components";
+import { BackPanel, NavLink, Pager, Section, Stack } from "../../src/components";
+import { PageHeader } from "../../src/patterns/PageHeader";
+import { HomeOpener } from "./home-opener";
 import styles from "./render.module.css";
 
 // Storybook is a separate static app under /storybook/: a plain link, not a Next route.
@@ -25,7 +27,13 @@ function Parts({ parts }: { parts: Part[] }) {
   return (
     <>
       {parts.map((p, i) =>
-        "token" in p ? (
+        "swatches" in p ? (
+          <span key={i} aria-hidden="true" className={styles.swatchRow}>
+            {p.swatches.map((c) => (
+              <span key={c} className={styles.swatchOutlined} style={{ background: c }} />
+            ))}
+          </span>
+        ) : "token" in p ? (
           <span key={i} className={styles.role}>
             {p.label ?? p.token}
           </span>
@@ -271,6 +279,59 @@ function BlockView({ block }: { block: Block }) {
           </figcaption>
         </figure>
       );
+    case "facts":
+      return (
+        <BackPanel tone="tint" className={styles.facts}>
+          {block.items.map((f) => (
+            <div key={f.label} className={styles.fact}>
+              <span className={`ht-ui-label ${styles.muted}`}>{f.label}</span>
+              <span className={`ht-ui-body ${styles.secondary}`}>{f.parts ? <Parts parts={f.parts} /> : f.text}</span>
+            </div>
+          ))}
+        </BackPanel>
+      );
+    case "note":
+      return (
+        <BackPanel tone="note" className={styles.note}>
+          <span className={`ht-ui-label ${styles.muted}`}>{block.label}</span>
+          <p className={`ht-voice-human ${styles.noteText}`}>{block.text}</p>
+        </BackPanel>
+      );
+    case "columns":
+      return (
+        <div className={styles.columns}>
+          {block.items.map((c) => (
+            <div key={c.title} className={styles.columnItem}>
+              <div className={styles.columnText}>
+                <h3>{c.title}</h3>
+                <p className={`ht-ui-body ${styles.secondary}`}>{c.text}</p>
+              </div>
+              {c.link && (
+                <NavLink href={c.link.href} arrow="after" linkComponent={Link}>
+                  {c.link.text}
+                </NavLink>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+    case "showcase":
+      return (
+        <BackPanel className={styles.showcase}>
+          <span aria-hidden="true" className={styles.showcaseImage} />
+          <div className={styles.columnItem}>
+            <div className={styles.columnText}>
+              <h3>{block.title}</h3>
+              <p className={`ht-ui-body ${styles.secondary}`}>{block.text}</p>
+            </div>
+            <NavLink href={block.link.href} arrow="after">
+              {block.link.text}
+            </NavLink>
+          </div>
+        </BackPanel>
+      );
+    case "opener":
+      return <HomeOpener label={block.label} heading={block.heading} links={block.links} />;
     case "md":
       return (
         <div className={`ht-prose ${styles.prose}`}>
@@ -283,11 +344,9 @@ function BlockView({ block }: { block: Block }) {
 }
 
 export function Render({ page }: { page: Page }) {
-  const foundation = page.template === "foundation";
-  const component = page.template === "component";
-  const pattern = page.template === "pattern";
-  // Blocks are grouped into sections at each h2; the article is a Stack at the section gap, so no block
-  // and no section needs a margin of its own.
+  // Blocks are grouped into sections at each h2. Above them sits the lead area: the Page header pattern,
+  // the lede and the facts band, space/600 apart. The decision note sits between the lead and the
+  // sections, so the article's own gap (space/700) spaces it from both; sections stay a section gap apart.
   const lead: Block[] = [];
   const sections: { heading: Extract<Block, { kind: "h2" }>; blocks: Block[] }[] = [];
   for (const b of page.blocks) {
@@ -295,29 +354,39 @@ export function Render({ page }: { page: Page }) {
     else if (sections.length) sections[sections.length - 1].blocks.push(b);
     else lead.push(b);
   }
-  return (
-    <Stack as="article" gap="section">
+  const note = lead.find((b) => b.kind === "note");
+  const leadBlocks = lead.filter((b) => b !== note);
+  const body = sections.map((s, i) => (
+    <Section key={i} heading={s.heading.text} id={s.heading.id} bar={false}>
       <Stack gap="lg">
-        <Stack as="header" gap="md">
-          {foundation && <p className={`ht-ui-label ${styles.muted}`}>Foundations / {page.title}</p>}
-          {component && <p className={`ht-ui-label ${styles.muted}`}>Components / {page.level?.name ?? page.title}</p>}
-          {pattern && <p className={`ht-ui-label ${styles.muted}`}>Patterns / Pattern</p>}
-          <h1>{page.title}</h1>
-          {!foundation && page.template !== "bare" && <p className={`ht-reading-lede ${styles.secondary} ${styles.lede}`}>{page.description}</p>}
-        </Stack>
-        {lead.map((b, i) => (
-          <BlockView key={i} block={b} />
+        {s.blocks.map((b, j) => (
+          <BlockView key={j} block={b} />
         ))}
       </Stack>
-      {sections.map((s, i) => (
-        <Section key={i} heading={s.heading.text} id={s.heading.id} bar={false}>
-          <Stack gap="lg">
-            {s.blocks.map((b, j) => (
-              <BlockView key={j} block={b} />
-            ))}
-          </Stack>
-        </Section>
-      ))}
-    </Stack>
+    </Section>
+  ));
+  // The home page opens with the Page opener, which carries its own title; no header, no lede.
+  if (page.template === "home")
+    return (
+      <Stack as="article" gap="section">
+        {leadBlocks.map((b, i) => (
+          <BlockView key={i} block={b} />
+        ))}
+        {body}
+      </Stack>
+    );
+  const back = page.back ?? { text: "Home", href: "/" };
+  return (
+    <article className={styles.article}>
+      <div className={styles.lead}>
+        <PageHeader back={back.text} backHref={back.href} heading={page.title} linkComponent={Link} />
+        <p className={`ht-reading-lede ${styles.secondary} ${styles.lede}`}>{page.description}</p>
+        {leadBlocks.map((b, i) => (
+          <BlockView key={i} block={b} />
+        ))}
+      </div>
+      {note && <BlockView block={note} />}
+      {body.length > 0 && <Stack gap="section">{body}</Stack>}
+    </article>
   );
 }

@@ -28,7 +28,7 @@ export function useSettled(delay = 1000) {
  * its end edge, and between them the label, the heading and the intro. `phone` applies the phone values at
  * any width, for the docs page's phone example; real pages get them from the media query in the CSS.
  */
-export function PageOpener({ headingAs: Heading = "h1", phone = false, label = PAGE_OPENER_COPY.label, heading = PAGE_OPENER_COPY.heading, intro = PAGE_OPENER_COPY.intro }: { headingAs?: "h1" | "h2" | "p"; phone?: boolean; label?: string; heading?: string; intro?: ReactNode }) {
+export function PageOpener({ headingAs: Heading = "h1", phone = false, label = PAGE_OPENER_COPY.label, heading = PAGE_OPENER_COPY.heading, intro = PAGE_OPENER_COPY.intro, children }: { headingAs?: "h1" | "h2" | "p"; phone?: boolean; label?: string; heading?: string; intro?: ReactNode; children?: ReactNode }) {
   const settled = useSettled();
   return (
     <div className={["page-opener", phone ? "page-opener--phone" : ""].filter(Boolean).join(" ")}>
@@ -40,7 +40,8 @@ export function PageOpener({ headingAs: Heading = "h1", phone = false, label = P
           <Stack gap="lg">
             <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>{label}</span>
             <Heading className="ht-heading-display" style={{ margin: 0, color: "var(--ht-color-text-primary)" }}>{heading}</Heading>
-            <p className="ht-reading-body" style={{ margin: 0, color: "var(--ht-color-text-primary)" }}>{intro}</p>
+            {intro != null && <p className="ht-reading-body" style={{ margin: 0, color: "var(--ht-color-text-primary)" }}>{intro}</p>}
+            {children}
           </Stack>
         </div>
         <CellField className="page-opener__band" active={!settled} />
