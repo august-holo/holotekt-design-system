@@ -175,6 +175,7 @@ const dotCentres = (img, rect, dot) => {
   return pts;
 };
 const lattice = (v, pitch) => { const d = ((v % pitch) + pitch) % pitch; return Math.min(d, pitch - d); };
+const count = (img, rect, col, tol) => { let n = 0; for (let y = Math.max(0, rect.top | 0); y < Math.min(img.height, rect.bottom | 0); y++) for (let x = Math.max(0, rect.left | 0); x < Math.min(img.width, rect.right | 0); x++) { const i = (y * img.width + x) * 4; if (Math.abs(img.data[i] - col[0]) + Math.abs(img.data[i + 1] - col[1]) + Math.abs(img.data[i + 2] - col[2]) <= tol) n++; } return n; };
 {
   const pitch = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ht-layout-grid-dot-pitch")) * 16);
   const dotRgb = (await page.evaluate(() => { const p = document.createElement("span"); p.style.color = "var(--ht-color-surface-dot)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; })).match(/\d+/g).map(Number);
