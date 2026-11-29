@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-11-28
+
 ### Added
 - `CellField` takes `anchored`: a fixed 2 by 2 block of cells, the simplest still life, flush with each end
   of a fill field and centred on its height, so a band visibly spans its full width. The blocks never move
