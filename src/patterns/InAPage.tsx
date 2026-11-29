@@ -1,5 +1,5 @@
 "use client";
-// The patterns shown on whole pages (client, because the opener and the sequence keep a little state): Top bar, the pattern, the next section or placeholder content, and the
+// The patterns shown on whole pages (client, because the content-arriving sequence keeps a little state): Top bar, the pattern, the next section or placeholder content, and the
 // Footer bar, at normal spacing. A pattern that looks right alone can sit badly on a page, so each pattern
 // page shows one of these. For the docs site and the stories; products write their own pages.
 import type { ReactNode } from "react";

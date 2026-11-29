@@ -9,7 +9,7 @@ export const cellColorValue = (c: CellColor): string => (Array.isArray(c) ? `lin
 type CellFieldOwnProps = {
   /** Moving or still. Off (default): the field stops on the frame it is on. Turning it off is the "content has arrived" moment; the frame does not jump. The colour does not change with it unless activeColor is set. */
   active?: boolean;
-  /** Anchored ends: a fixed 2 by 2 block of cells (the simplest still life) at each end of the field, centred on its height, so a band visibly spans its full width. They never move and take the field's colour; the field is sized to whole cells. For bands (the fill variant); frame and edge ignore it. */
+  /** Anchored ends: a fixed 2 by 2 block of cells (the simplest still life) flush with each end of the field, centred on its height, so a band visibly spans its full width and lines up with whatever sits above it. They never move and take the field's colour. For bands (the fill variant); frame and edge ignore it. */
   anchored?: boolean;
   /** The colour role: "default" (surface/cell, decoration, nothing sits on it) or "quiet" (surface/cell-quiet, the only cell colour text may sit on, and only when the field is still). Changing it eases the colour. */
   tone?: "default" | "quiet";
@@ -38,7 +38,7 @@ export type CellFieldProps = CellFieldOwnProps & Omit<ComponentPropsWithoutRef<"
  * drawn, so it works on any surface. It replaces the skeleton and the shimmer, and doubles as a quiet
  * texture. Decoration: the field layer is hidden from assistive technology; a loading state also needs
  * words. A field under 8 cells tall shows a slice of the tile that reads as a band (about 17% filled), and
- * `anchored` pins a 2 by 2 block to each end. The default tone is a tint of the accent, not a status colour and not elevation; text may sit only
+ * `anchored` pins a 2 by 2 block flush with each end. The default tone is a tint of the accent, not a status colour and not elevation; text may sit only
  * on a quiet field that is still. The frame and edge variants pad their children so they sit off the cells,
  * and show whole cells on every side.
  */

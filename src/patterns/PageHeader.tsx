@@ -1,6 +1,6 @@
 // The Page header pattern, as the docs site and the stories build it from the package's own components.
 // A pattern is guidance: products copy the snippet on the pattern page rather than importing this.
-// No client code: the field never moves, which is part of what makes it quieter than the Page opener.
+// No client code: the field runs on its own, from the stylesheet.
 import type { ElementType } from "react";
 import { CellField, Divider, NavLink, Stack } from "../components";
 
@@ -26,7 +26,7 @@ export function PageHeader({ layout = "rule", headingAs: Heading = "h1", back = 
       </Stack>
       {layout === "rule" && (
         <>
-          <CellField anchored style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
+          <CellField anchored active style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
           <Divider />
         </>
       )}

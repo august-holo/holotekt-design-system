@@ -7,6 +7,15 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Changed
+- An anchored Cell field keeps its box's full width, where it used to round down to whole cells and centre
+  itself. A band now lines up exactly with whatever sits above it (the Top bar's lines, a hairline); the
+  cells keep their grid from the start edge, and the part-cell at the end falls under the end block.
+- **The cell fields in both page patterns now keep running.** The Page opener's two bands no longer settle
+  after a second, so the pattern needs no state, no timing and no client component: its snippet is the
+  components and the CSS. The Page header's rule moves too, where it used to be still. With reduced motion
+  both are still and show one frame, as before.
+
 ## [0.22.0] - 2026-11-28
 
 ### Added

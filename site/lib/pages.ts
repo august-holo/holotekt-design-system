@@ -753,7 +753,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "Decoration: the field is hidden from assistive technology. A loading state also needs words (see Loader) or a status message.",
       "The colours are tints of the accent. They are not status colours and they are not elevation.",
       "A field under 8 cells tall shows a slice of the tile that reads as a band, about 17% filled, instead of the tile's top rows: the build picks the frame and rows, and the field starts its loop there. Taller fields are unchanged. This is the default, not an option.",
-      "anchored pins a fixed 2 by 2 block of cells (the simplest still life in the Game of Life) to each end of a fill field, centred on its height, so the band visibly spans its full width: two fixed points with the living cells between them. The blocks never move and take the field's colour; the field is sized to whole cells so the end block lands on the grid. Frame and edge ignore it.",
+      "anchored pins a fixed 2 by 2 block of cells (the simplest still life in the Game of Life) flush with each end of a fill field, centred on its height, so the band visibly spans its full width and lines up with whatever sits above it: two fixed points with the living cells between them. The blocks never move and take the field's colour. The cells keep their grid from the start edge, so where the band is not a whole number of cells wide the part-cell at the end falls under the end block. Frame and edge ignore it.",
       "Sparingly as texture: one or two fields in view, not every card.",
       "The frame holds its content: it pads its children by the band plus one empty cell (6 cells, space/700), so they sit inside the band without measuring. Below layout/breakpoint/md the band is 1 cell then 2 and the padding 4 cells (space/600). Fill has no padding.",
       "Edge is alive at one edge (end by default, or start, top, bottom, in logical directions): cells are full at that edge and thin out moving away from it, in three bands sharing the reach (all cells, cells at most three steps old, cells one step old), then stop. Along the inline axis the reach is a third of the box in whole cells; along the block axis it is twelve cells (space/900), since a box's height follows its content. It pads its content on the live side by the reach plus one cell. Below layout/breakpoint/md, start and end behave as top, so on a phone the field is a band above the content.",
@@ -1113,11 +1113,11 @@ const PATTERN_INFO: Record<PatternSlug, Pattern> = {
     inPage: { example: "page-opener-in-page", when: "On a landing page with the Top bar, the next section and the Footer bar, at normal spacing. Judge it here, not alone." },
     phone: { example: "page-opener-phone", when: "At 390 wide the shape is kept, smaller: the panel still runs off the start edge and stops 3 cells (24px) short of the container, the bands are 8 cells tall and cross its edge, text is inset space/400. Both bands stay. Shown in a 390px box with the phone values applied; a real phone gets them from the media query. A long intro makes the opener taller than a phone screen, which is the site's content to manage." },
     behaviour: [
-      "Both bands are active for about one second after the page loads, then still. With reduced motion they are still from the start.",
+      "Both bands keep running, for as long as the page is open. With reduced motion they never move and show one frame.",
       "The misregistration is deliberate: only the cells cross the panel's edge. The panel is a Back panel, part of the page's own plane, so the page's dots run over it; it is not a Card: no offset, no border.",
       "Text sits on the panel, never on cells, aligned space/700 inside the container so it lines up with the Top bar and the rest of the page, not with the shifted panel. The intro ends space/700 before the panel's end edge.",
       "Spacing: space/500 from the panel's edge to a band; space/700 from a band to the text; gap/lg between the label, the heading and the intro. On phones: space/400 and space/600.",
-      "The one-second timing and the layout are a few lines in the product (in the snippet). Nothing is added to the package for them: the panel breaks out of the container with ordinary margins, and the bands are wider than the panel because they sit in the same grid cell as it, at the container width.",
+      "The layout is a few lines of ordinary CSS in the product (in the snippet). Nothing is added to the package for it: the panel breaks out of the container with ordinary margins, and the bands are wider than the panel because they sit in the same grid cell as it, at the container width.",
     ],
     rules: [
       "One per page. It opens the page, below the Top bar.",
@@ -1127,24 +1127,16 @@ const PATTERN_INFO: Record<PatternSlug, Pattern> = {
     ],
     parts: [{ text: "Back panel", href: "/components/back-panel" }, { text: " · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, default tone) × 2 · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · ui/label · heading/display · reading/body · space/500 · space/700 · gap/lg" }],
     usedBy: usedByPortfolio("This site's home page.", "augustinevontrapp.com, on its landing page, and"),
-    snippet: `"use client";
-import { useEffect, useState } from "react";
-import { BackPanel, CellField, Stack } from "holotekt-design-system/components";
+    snippet: `import { BackPanel, CellField, Stack } from "holotekt-design-system/components";
 import "./page-opener.css";
 
 export function PageOpener() {
-  // Active for about a second after the page loads, then still; still from the start with reduced motion.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const t = setTimeout(() => setSettled(true), reduced ? 0 : 1000);
-    return () => clearTimeout(t);
-  }, []);
+  // The bands run from the stylesheet: no state, no timing, no client component.
   return (
     <div className="page-opener">
       <BackPanel className="page-opener__panel" />
       <div className="page-opener__flow">
-        <CellField className="page-opener__band" active={!settled} />
+        <CellField className="page-opener__band" active />
         <div className="page-opener__text">
           <Stack gap="lg">
             <span className="ht-ui-label">Product design // Systemic design</span>
@@ -1152,7 +1144,7 @@ export function PageOpener() {
             <p className="ht-reading-body">…</p>
           </Stack>
         </div>
-        <CellField className="page-opener__band" active={!settled} />
+        <CellField className="page-opener__band" active />
       </div>
     </div>
   );
@@ -1190,7 +1182,7 @@ export function PageOpener() {
     ],
     inPage: { example: "page-header-in-page", when: "On an inner page with the Top bar, placeholder content after the rule, and the Footer bar, at normal spacing. Everything after the hairline belongs to the page." },
     behaviour: [
-      "The rule is a Cell field (fill, still, default tone, anchored) 4 cells tall across the full width of the page container, not the reading width, with a hairline Divider beneath it. It does a divider's job: it ends the header. It never moves, and the anchored ends mean it visibly spans the width whatever the frame shows.",
+      "The rule is a Cell field (fill, default tone, anchored) 4 cells tall across the full width of the page container, not the reading width, with a hairline Divider beneath it. It does a divider's job: it ends the header. It runs for as long as the page is open, and the anchored ends hold both extremes however the cells between them come and go. With reduced motion it never moves.",
       "Three equal steps of space/600 (32px): from the bottom of the title's letters to the top of the field; the field itself; from the bottom of the field to the hairline. The first is measured from the title's baseline, not its line box: in heading/1 about 0.23em of the line box sits below the baseline, so the title's margin is space/600 less that.",
       "What follows the rule belongs to the page: an intro, facts, the first section. The pattern does not prescribe it. gap/lg separates it from the hairline.",
     ],
@@ -1200,7 +1192,7 @@ export function PageOpener() {
       "The title is the page's only h1, in heading/1. heading/display belongs to the Page opener.",
       "One per page, at the top. On utility pages use the title alone.",
     ],
-    parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, still, default tone, anchored) · " }, { text: "Divider", href: "/components/divider" }, { text: " (hairline) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · heading/1 · space/600 · gap/lg" }],
+    parts: [{ text: "Nav link", href: "/components/nav-link" }, { text: " (arrow before) · " }, { text: "Cell field", href: "/components/cell-field" }, { text: " (fill, default tone, anchored) · " }, { text: "Divider", href: "/components/divider" }, { text: " (hairline) · " }, { text: "Stack", href: "/components/layout#stack" }, { text: " · heading/1 · space/600 · gap/lg" }],
     usedBy: usedByPortfolio("Every inner page on this site.", "augustinevontrapp.com, on every page below the landing page, and"),
     snippet: `import { CellField, Divider, NavLink, Stack } from "holotekt-design-system/components";
 
@@ -1215,7 +1207,7 @@ export function PageHeader() {
         <h1 className="ht-heading-1" style={{ margin: 0, marginBlockEnd: titleToField, maxInlineSize: "var(--ht-layout-width-reading)" }}>Designing end-to-end user flows</h1>
       </Stack>
       {/* the rule: leave the field and the hairline off on a utility page */}
-      <CellField anchored style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
+      <CellField anchored active style={{ blockSize: "calc(var(--ht-space-200) * 4)", marginBlockEnd: "var(--ht-space-600)" }} />
       <Divider />
     </div>
   );
