@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-11-28
+
 ### Added
 - `BackPanel`, an atom: a region of the page's own plane in a different colour. The page's dots run over
   it, so it reads as part of the sheet, not an object placed on it: no offset, no border, no shadow, and it
