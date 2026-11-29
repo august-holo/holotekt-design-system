@@ -112,6 +112,11 @@
         "$type": "color",
         "$value": "{color.mist.100}",
         "$description": "A tinted Back panel, for a band that should stand apart from the white panels (for example a summary). Decoration: not a status colour."
+      },
+      "panel-note": {
+        "$type": "color",
+        "$value": "{color.straw.100}",
+        "$description": "A Back panel that holds a note in a person's own words. Decoration: not a status colour."
       }
     },
     "border": {

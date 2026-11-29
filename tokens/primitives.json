@@ -311,6 +311,18 @@
         "$value": "#1C333B",
         "$description": "The dark partner of mist/100."
       }
+    },
+    "straw": {
+      "100": {
+        "$type": "color",
+        "$value": "#FBF2C6",
+        "$description": "A soft note yellow for Back panels that hold a person's note. Paler than yellow/100, so it does not read as the caution status."
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#443800",
+        "$description": "The dark partner of straw/100. #443800: link text on it is 4.62 to 1. More saturated than a neutral so it separates from the dark panel by hue."
+      }
     }
   }
 }

@@ -90,6 +90,10 @@
       "panel-tint": {
         "$type": "color",
         "$value": "{color.mist.900}"
+      },
+      "panel-note": {
+        "$type": "color",
+        "$value": "{color.straw.900}"
       }
     },
     "border": {
