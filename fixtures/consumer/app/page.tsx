@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AccentBar, Button, Card, CellField, Cluster, Container, Divider, Grid, Loader, NavLink, Pager, Section, Stack } from "holotekt-design-system/components";
+import { AccentBar, BackPanel, Button, Card, CellField, Cluster, Container, Divider, Grid, Loader, NavLink, Pager, Section, Stack } from "holotekt-design-system/components";
 import { Rows } from "./rows";
 
 export default function Page() {
@@ -16,6 +16,18 @@ export default function Page() {
           <Card offset={false} id="card-off">
             <span>The same card without the offset.</span>
           </Card>
+          <Divider weight="strong" />
+          <BackPanel padding="card" className="fixture-panel">
+            <span>A back panel on the grid: the page’s dots run over it.</span>
+          </BackPanel>
+          <BackPanel padding="card" tone="tint" className="fixture-panel-tint" style={{ marginInlineStart: "13px" }}>
+            <span>A tinted back panel, 13px off the grid.</span>
+          </BackPanel>
+          <div style={{ transform: "translateX(0)" }}>
+            <BackPanel padding="card" className="fixture-panel-transformed">
+              <span>Inside a transformed ancestor: plain, by design.</span>
+            </BackPanel>
+          </div>
           <Divider weight="strong" />
           <Cluster gap="lg" className="fixture-nav">
             <NavLink href="/work" arrow="before" linkComponent={Link}>

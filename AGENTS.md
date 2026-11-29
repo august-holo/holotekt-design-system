@@ -71,7 +71,7 @@ and is not committed. Read it at the start of a session and follow its instructi
   `textTransform` are plain values. It becomes six variables (`--ht-heading-1-font-size` …) and one class
   (`.ht-heading-1`) in `dist/text-styles.css`.
 - `dist/all.css` imports tokens, text styles, utilities and components; `dist/base.css` is the optional page
-  defaults in the `base` layer (grid on `html`, body text, links, focus, selection, `hr`, `.ht-prose`), generated
+  defaults in the `base` layer (the page colour on `html` and the dots on `html::before`, body text, links, focus, selection, `hr`, `.ht-prose`), generated
   by `scripts/build-tokens.mjs` from tokens only; `dist/fonts.css` and `dist/fonts/` come from
   `scripts/build-fonts.mjs` and the @fontsource dependencies. Opt-in: `all.css` includes neither. Nothing in the
   package may depend on the base: Storybook renders the components without it on purpose. Every package
@@ -79,7 +79,9 @@ and is not committed. Read it at the start of a session and follow its instructi
 - `dist/utilities.css` holds ready-made classes built from tokens by `scripts/build-tokens.mjs`. Today that is
   `.ht-page-grid`: `surface/page` with dots in `surface/dot` at `layout/grid/dot-pitch`, the default page
   background. It is decoration, not elevation; surfaces are plain fills and cover the dots. Dot colour and
-  density have one value each (no options).
+  density have one value each (no options). The dots are a `::before` layer at z-index -1 (same in the base),
+  so a `BackPanel` can paint its fill beneath them from z-index -2; that only works for a panel that sits
+  directly on the page, outside any stacking context.
 
 ## Styling the docs site and the components
 

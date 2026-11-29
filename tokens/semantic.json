@@ -102,6 +102,16 @@
         "$type": "color",
         "$value": "{color.orange.300}",
         "$description": "Cells of a Cell field, the default. Decoration: no text sits on it."
+      },
+      "panel": {
+        "$type": "color",
+        "$value": "{color.neutral.0}",
+        "$description": "A Back panel: a region of the page's own plane. Same value as surface/raised today, but a Back panel is set back, not raised, so it has its own role."
+      },
+      "panel-tint": {
+        "$type": "color",
+        "$value": "{color.mist.100}",
+        "$description": "A tinted Back panel, for a band that should stand apart from the white panels (for example a summary). Decoration: not a status colour."
       }
     },
     "border": {

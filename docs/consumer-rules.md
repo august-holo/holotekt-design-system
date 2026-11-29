@@ -41,3 +41,10 @@ imported from `holotekt-design-system/tokens.css`.
   exist, add the atom first (in the system, not here).
 - To **check your work**, search the diff for hex colours and for `--ht-color-` names that are not
   semantic (`text`, `surface`, `accent`, ...); each one is a mistake or a question for the maintainer.
+
+## Back panels
+
+- A `BackPanel` must sit directly on the page: not inside anything with a transform, opacity below one, a
+  z-index, `will-change`, `contain: paint`, a filled animation, or a Cell field. Inside those it is plain, quietly.
+- Animate what is inside a panel, never its ancestors. A diagram with text labels on a panel gets its own
+  `surface/panel` fill.

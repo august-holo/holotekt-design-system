@@ -288,5 +288,45 @@
     "text": "color.text.link",
     "background": "color.surface.cell-quiet",
     "min": 4.5
+  },
+  {
+    "text": "color.text.primary",
+    "background": "color.surface.panel",
+    "min": 4.5
+  },
+  {
+    "text": "color.text.secondary",
+    "background": "color.surface.panel",
+    "min": 4.5
+  },
+  {
+    "text": "color.text.muted",
+    "background": "color.surface.panel",
+    "min": 4.5
+  },
+  {
+    "text": "color.text.link",
+    "background": "color.surface.panel",
+    "min": 4.5
+  },
+  {
+    "text": "color.text.primary",
+    "background": "color.surface.panel-tint",
+    "min": 4.5
+  },
+  {
+    "text": "color.text.secondary",
+    "background": "color.surface.panel-tint",
+    "min": 4.5
+  },
+  {
+    "text": "color.text.muted",
+    "background": "color.surface.panel-tint",
+    "min": 4.5
+  },
+  {
+    "text": "color.text.link",
+    "background": "color.surface.panel-tint",
+    "min": 4.5
   }
 ]

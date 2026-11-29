@@ -82,6 +82,14 @@
       "cell": {
         "$type": "color",
         "$value": "{color.orange.700}"
+      },
+      "panel": {
+        "$type": "color",
+        "$value": "{color.neutral.875}"
+      },
+      "panel-tint": {
+        "$type": "color",
+        "$value": "{color.mist.900}"
       }
     },
     "border": {

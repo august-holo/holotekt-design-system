@@ -54,7 +54,7 @@ export type Block =
   | { kind: "strip"; example: LiveId; label: string }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-band", "page-opener-frame", "page-opener-edge", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -508,7 +508,7 @@ export function homePage(): Page {
 // Levels, parts and summaries come from src/components/levels.json through dist/components.json;
 // the when-to-use rows, rules and examples mirror each component's Figma sheet.
 
-export const COMPONENT_PAGES = ["accent-bar", "button", "card", "cell-field", "divider", "icon", "nav-link", "thumbnail", "loader", "pager", "thumbnail-row", "thumbnail-list"] as const;
+export const COMPONENT_PAGES = ["accent-bar", "button", "card", "back-panel", "cell-field", "divider", "icon", "nav-link", "thumbnail", "loader", "pager", "thumbnail-row", "thumbnail-list"] as const;
 export type ComponentSlug = (typeof COMPONENT_PAGES)[number];
 
 type WhenRow = { when: string; use: Part[] };
@@ -558,6 +558,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     when: [
       { when: "Setting a note, aside or summary apart from the page", use: [ref("Card"), { text: ", offset on" }] },
       { when: "Grouping content on a plain raised surface", use: [ref("Card"), { text: ", offset off" }] },
+      { when: "A region of the page that should read as part of the sheet, not an object on it", use: [ref("BackPanel"), { text: ", not this" }] },
     ],
     rules: [
       "The orange offset is decoration, not elevation. It does not mean the card is on top.",
@@ -630,6 +631,57 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     examples: [
       { kind: "live", example: "pager-both", label: "Both sides", code: `<Pager\n  previous={{ href: "/work/evidence", title: "Building an evidence-based design foundation", linkComponent: Link }}\n  next={{ href: "/work/flows", title: "Designing end-to-end user flows", linkComponent: Link }}\n/>` },
       { kind: "live", example: "pager-sides", label: "At the last item (previous only) and at the first (next only): each keeps its side", code: `<Pager previous={{ href: "/work/evidence", title: "…" }} />\n<Pager next={{ href: "/work/flows", title: "…" }} />` },
+    ],
+  },
+  "back-panel": {
+    when: [
+      { when: "A region of the page that should read as part of the sheet", use: [ref("BackPanel")] },
+      { when: "A band that should stand apart from the white panels, such as a summary", use: [ref("BackPanel"), { text: ", tone tint" }] },
+      { when: "An object placed on the page, or anything that overlaps", use: [ref("Card")] },
+      { when: "A figure or a nested surface", use: [ref("Card"), { text: ", not this" }] },
+    ],
+    rules: [
+      "Part of the sheet: no offset, no border, no shadow. The page's background runs over it, and it may run off the page's edge. It holds content and sizes to it, in normal flow.",
+      "A Back panel sits directly on the page. Inside any ancestor that forms a stacking context its fill paints above the page's layer and the panel is plain white (or the dark panel colour); nothing misaligns. The list is under How it works.",
+      "A Back panel cannot sit inside a Cell field: the field isolates its stacking context, so a panel in its content is plain.",
+      "Animate what is inside a panel, never its ancestors. An ancestor's reveal (opacity or a transform) makes the panel plain while it runs, and a filled animation keeps it plain after it ends, even when the last keyframe is transform: none.",
+      "A diagram with text labels gets its own solid fill, surface/panel, so the dots do not run under its labels and lines. Photographs need nothing: an opaque image covers the dots.",
+      "The fill is surface/panel (default) or surface/panel-tint. surface/panel has the same value as surface/raised today, but a Back panel is set back, not raised, so it has its own role; whether a set-back surface should share the raised tone is an open question for the elevation page.",
+      "It needs the page's background layer: base.css or the .ht-page-grid utility on html or a page root. Without either, a Back panel is a plain filled block and nothing breaks.",
+      "Two tones only. The tint is decoration, deliberately close to but not the working status blue; it never means status.",
+    ],
+    examples: [
+      { kind: "live", example: "back-panel-beside-card", label: "A Back panel with the Card's padding beside a Card: the panel is part of the sheet, the card an object on it", code: `<BackPanel padding="card">\n  <span className="ht-ui-label">Back panel</span>\n  <span className="ht-ui-body">Part of the sheet. The dots run over it.</span>\n</BackPanel>\n<Card>…</Card>` },
+      { kind: "live", example: "back-panel-tint", label: "The tint tone, for a band that stands apart from the white panels, here running off the page's start edge", code: `<BackPanel tone="tint" padding="card" style={{ marginInlineStart: "calc(50% - 50vw)", paddingInlineStart: "calc(50vw - 50% + var(--ht-inset-lg))" }}>…</BackPanel>` },
+    ],
+    extra: [
+      { title: "How it works", blocks: [
+        { kind: "p", text: "The page's dots are one layer over the whole document: base.css draws them on html::before at z-index -1 (the .ht-page-grid utility does the same on the element it is given), and the page colour stays on html itself. A Back panel paints only its fill, on its own ::before at z-index -2, and leaves its content alone. In the page's stacking context that puts the fill above the page colour and below the dots, so the same dots run over it; there is one set of dots, so they cannot misalign, at any position or scroll offset. The panel's content paints above both." },
+        { kind: "p", text: "The failure is quiet. Inside any ancestor that forms a stacking context, the panel's fill can only paint within that ancestor, above the page's layer, and the panel is plain. These were proven on the prototype:" },
+        { kind: "list", items: [
+          "a transform, including an identity one such as translateX(0)",
+          "opacity below one",
+          "position with a z-index",
+          "will-change",
+          "contain: paint",
+          "a running or filled animation of opacity or transform",
+          "isolation: isolate, which the Cell field sets on itself: a Back panel cannot sit inside a Cell field",
+          "in the browser's own list besides: filter, backdrop-filter, mix-blend-mode, clip-path, mask, perspective, and fixed or sticky positioning",
+        ] },
+        { kind: "live", example: "back-panel-contexts", label: "Inside an ancestor with transform: translateX(0): plain, by design, and nothing misaligns", code: `<div style={{ transform: "translateX(0)" }}>\n  <BackPanel padding="card">…</BackPanel>\n</div>` },
+      ] },
+      { title: "Reveals", blocks: [
+        { kind: "p", text: "Animate what is inside a panel, never its ancestors. While an ancestor animates in, the panel is plain; if the animation is kept with a fill mode it stays plain, because a filled animation of opacity or transform still forms a stacking context, even when it ended on transform: none. The content inside the panel can animate freely: the panel never moves, so the dots never leave it." },
+        { kind: "live", example: "back-panel-reveal", label: "The working case: the content rises in, the panel stays put", code: `<BackPanel padding="card">\n  <div style={{ animation: "rise 1200ms ease-out both" }}>…</div>\n</BackPanel>` },
+      ] },
+      { title: "Figures", blocks: [
+        { kind: "p", text: "A diagram with a transparent background lets the dots run through its nodes and under its labels and lines: legible, but busy. A diagram with text labels gets its own solid fill, surface/panel, inside the panel. A photograph covers the dots, as any opaque image does, and needs nothing." },
+        { kind: "live", example: "back-panel-figures", label: "A diagram with its own surface/panel fill, and a photograph (a stand-in image), on a tinted panel", code: `<BackPanel tone="tint" padding="card">\n  <svg …><rect width="100%" height="100%" fill="var(--ht-color-surface-panel)" />…</svg>\n  <img src={photo} alt="…" />\n</BackPanel>` },
+      ] },
+      { title: "Text on a panel", blocks: [
+        { kind: "p", text: "No special treatment: text sits at its natural line spacing and the dots fall where they fall. One observation, with no feature behind it: ui/body (16px at a line height of 1.5) has exactly the dots' 24px pitch, so every line meets the dots in the same place, while reading/body (18px at 1.7, a 30.6px pitch) drifts across them." },
+        { kind: "live", example: "back-panel-text", label: "A paragraph of reading/body and one of ui/body on a panel", code: `<BackPanel padding="card">\n  <p className="ht-reading-body">…</p>\n</BackPanel>\n<BackPanel padding="card">\n  <p className="ht-ui-body">…</p>\n</BackPanel>` },
+      ] },
     ],
   },
   "cell-field": {

@@ -163,9 +163,47 @@ const fieldInfo = await page.evaluate(() => {
   };
 });
 if (!fieldInfo.layoutSame) problems.push("content-visibility on the field layer changes the children's layout");
+// Back panels: the page's dots (the .ht-page-grid layer on html::before) run over a panel's fill, one set of dots at
+// one lattice, whatever the panel's position or the scroll offset; inside a transformed ancestor the panel is plain.
+const dotCentres = (img, rect, dot) => {
+  const L = Math.max(0, rect.left | 0), T = Math.max(0, rect.top | 0), R = Math.min(img.width, rect.right | 0), B = Math.min(img.height, rect.bottom | 0);
+  const W = R - L, H = B - T; if (W <= 0 || H <= 0) return [];
+  const m = new Uint8Array(W * H);
+  for (let y = T; y < B; y++) for (let x = L; x < R; x++) { const i = (y * img.width + x) * 4; if (Math.abs(img.data[i] - dot[0]) + Math.abs(img.data[i + 1] - dot[1]) + Math.abs(img.data[i + 2] - dot[2]) <= 28) m[(y - T) * W + (x - L)] = 1; }
+  const pts = [], seen = new Uint8Array(W * H);
+  for (let s = 0; s < W * H; s++) { if (!m[s] || seen[s]) continue; const q = [s]; seen[s] = 1; let sx = 0, sy = 0, n = 0; while (q.length) { const k = q.pop(); const x = k % W, y = (k / W) | 0; sx += x; sy += y; n++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const nk = ny * W + nx; if (m[nk] && !seen[nk]) { seen[nk] = 1; q.push(nk); } } } if (n >= 3) pts.push([L + sx / n, T + sy / n]); }
+  return pts;
+};
+const lattice = (v, pitch) => { const d = ((v % pitch) + pitch) % pitch; return Math.min(d, pitch - d); };
+{
+  const pitch = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ht-layout-grid-dot-pitch")) * 16);
+  const dotRgb = (await page.evaluate(() => { const p = document.createElement("span"); p.style.color = "var(--ht-color-surface-dot)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; })).match(/\d+/g).map(Number);
+  const panelRgb = (await page.evaluate(() => { const p = document.createElement("span"); p.style.color = "var(--ht-color-surface-panel)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; })).match(/\d+/g).map(Number);
+  const tintRgb = (await page.evaluate(() => { const p = document.createElement("span"); p.style.color = "var(--ht-color-surface-panel-tint)"; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; })).match(/\d+/g).map(Number);
+  const rectOf = (sel) => page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return { left: r.left + 2, top: r.top + 2, right: r.right - 2, bottom: r.bottom - 2 }; });
+  const pageLayer = await page.evaluate(() => { const cs = getComputedStyle(document.documentElement, "::before"); return { z: cs.zIndex, h: parseFloat(cs.height), doc: document.documentElement.scrollHeight, onHtml: getComputedStyle(document.documentElement).backgroundImage }; });
+  if (pageLayer.z !== "-1" || Math.abs(pageLayer.h - pageLayer.doc) > 1) problems.push(`the .ht-page-grid layer is not html::before at z-index -1 over the whole document (z ${pageLayer.z}, ${pageLayer.h}px of ${pageLayer.doc}px)`);
+  if (pageLayer.onHtml !== "none") problems.push("html still carries the dots as its own background");
+  for (const [sel, fill, label] of [[".fixture-panel", panelRgb, "the back panel"], [".fixture-panel-tint", tintRgb, "the tinted back panel (13px off the grid)"]]) {
+    await page.$eval(sel, (el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(100);
+    const base = await page.evaluate(() => scrollY);
+    for (const extra of [0, 7]) {
+      await page.evaluate((y) => scrollTo(0, y), base + extra); await page.waitForTimeout(100);
+      const sy = await page.evaluate(() => scrollY); const img = PNG.sync.read(await page.screenshot({ type: "png" })); const r = await rectOf(sel);
+      const pts = dotCentres(img, r, dotRgb); const on = pts.filter(([x, y]) => lattice(x, pitch) <= 1 && lattice(y + sy, pitch) <= 1).length;
+      const fillPx = count(img, r, fill, 6);
+      if (pts.length < 8 || on !== pts.length) problems.push(`${label} at scroll ${sy}: ${pts.length} dots over it, ${on} on the page's ${pitch}px lattice`);
+      if (fillPx < 1000) problems.push(`${label} paints no ${fill.join(",")} fill`);
+    }
+  }
+  await page.$eval(".fixture-panel-transformed", (el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(100);
+  const img = PNG.sync.read(await page.screenshot({ type: "png" })); const r = await rectOf(".fixture-panel-transformed");
+  const pts = dotCentres(img, r, dotRgb), fillPx = count(img, r, panelRgb, 6);
+  if (pts.length !== 0 || fillPx < 1000) problems.push(`a back panel inside a transformed ancestor should be plain: ${pts.length} dots over it, ${fillPx} fill pixels`);
+}
 // The page's dotted grid sits behind the fields, so it is turned off for the pixel reads: only the field and the
-// plain page colour remain.
-await page.evaluate(() => { document.documentElement.style.backgroundImage = "none"; });
+// plain page colour remain. The dots are the .ht-page-grid layer on html::before.
+await page.evaluate(() => { const st = document.createElement("style"); st.id = "fixture-no-dots"; st.textContent = "html.ht-page-grid::before { display: none !important }"; document.head.append(st); });
 // content-visibility: auto skips off-screen layers (their animations do not run), so each field is scrolled into
 // view and given two frames before its animations are read.
 const animsOf = async (sel) => { await page.$eval(sel, (el) => el.scrollIntoView({ block: "center" })); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); return page.$eval(sel, (el) => el.getAnimations({ subtree: true }).map((a) => a.playState)); };
@@ -277,7 +315,7 @@ await page.emulateMedia({ reducedMotion: "reduce" });
 const reduced = await page.evaluate(() => document.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith("ht-cell")).length);
 if (reduced !== 0) problems.push(`${reduced} cell animations run under prefers-reduced-motion: reduce; expected none`);
 await page.emulateMedia({ reducedMotion: "no-preference" });
-await page.evaluate(() => { document.documentElement.style.backgroundImage = ""; });
+await page.evaluate(() => { document.getElementById("fixture-no-dots")?.remove(); });
 await page.setViewportSize({ width: 800, height: 900 });
 const tablet = await page.evaluate(() => {
   const r = (el) => el.getBoundingClientRect();
@@ -314,4 +352,4 @@ if (problems.length) {
   console.error(`✗ consumer fixture in the browser:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the Cell field paints live cells in the token colour over a transparent gap in both tones and both themes, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);
+console.log(`✓ consumer fixture in the browser: the reset layer comes first ("@layer ${firstLayer[1]};"), the system's padding survives it, the card reserves its offset (gap ${layout.gapOn}px on and off), the first thumbnail lines up with the heading, no sideways scroll at phone width; Container, Stack, Grid and Section measure as their tokens say; two Sections in a section-gap Stack are one gap apart; a nested reading Container adds no margin; the grid collapses at md by default and at lg on request; the NavLink arrow is decorative and takes the link colour, the current link is marked, the Pager stacks next-first on phones; the dots are one layer on html::before and run over Back panels on and off the grid at two scroll offsets while a panel in a transformed ancestor is plain; the Cell field paints live cells in the token colour over a transparent gap in both tones and both themes, the frame's centre is clear, the Loader paints the accent, still is paused and reduced motion runs nothing; the frame pads its content (32px on phones, 48px wider) and shows whole cells on every side; a colour and a range paint as set; the edge variant thins out over its reach (all ${(thinning.all * 100).toFixed(1)}%, three steps ${(thinning.three * 100).toFixed(1)}%, one step ${(thinning.one * 100).toFixed(1)}% of the layer), is clear beyond it and pads its content, as top on phones and from the end wider`);

@@ -299,6 +299,18 @@
         "$value": "#0E0D0C",
         "$description": "Near-black, below 950. Dark-mode sunken surface. Provisional value."
       }
+    },
+    "mist": {
+      "100": {
+        "$type": "color",
+        "$value": "#D9E8EC",
+        "$description": "A pale blue-grey for tinted Back panels. Close to blue/100 but greyer, so it does not read as the working status."
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#1C333B",
+        "$description": "The dark partner of mist/100."
+      }
     }
   }
 }

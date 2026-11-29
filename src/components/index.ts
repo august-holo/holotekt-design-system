@@ -3,6 +3,7 @@
 export { AccentBar, type AccentBarProps } from "./AccentBar";
 export { Button, type ButtonProps } from "./Button";
 export { Card, type CardProps } from "./Card";
+export { BackPanel, type BackPanelProps } from "./BackPanel";
 export { CellField, type CellFieldProps } from "./CellField";
 export { Thumbnail, type ThumbnailProps } from "./Thumbnail";
 export { ThumbnailRow, type ThumbnailRowProps } from "./ThumbnailRow";

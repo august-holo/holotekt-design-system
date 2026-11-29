@@ -7,6 +7,24 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `BackPanel`, an atom: a region of the page's own plane in a different colour. The page's dots run over
+  it, so it reads as part of the sheet, not an object placed on it: no offset, no border, no shadow, and it
+  may run off the page's edge. `tone` is `default` (surface/panel) or `tint` (surface/panel-tint);
+  `padding` is `none` or `card`; `as` and the attributes pass through. It paints only its fill, one step
+  below the page's background layer, so it needs base.css or `.ht-page-grid`; inside any ancestor that
+  forms a stacking context it is plain, which the page lists. A Back panel cannot sit inside a Cell field.
+- Colour roles `surface/panel` (neutral/0, dark neutral/875: the same value as surface/raised today, its own
+  role because a Back panel is set back, not raised) and `surface/panel-tint` (new primitives `mist/100`
+  #D9E8EC and `mist/900` #1C333B), with text/primary, secondary, muted and link paired on both.
+
+### Changed
+- **The base draws the dots on a layer.** `base.css` now keeps the page colour on `html` and draws the dots
+  on `html::before` at z-index -1, with `position: relative` and `isolation: isolate` on `html`; the
+  `.ht-page-grid` utility does the same on the element it is given (html or a page root). This is what lets
+  a Back panel paint beneath the dots. A site that read or overrode the dots as html's `background-image`
+  should now target `html::before`.
+
 ## [0.18.2] - 2026-11-28
 
 ### Changed

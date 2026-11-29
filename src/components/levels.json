@@ -43,6 +43,13 @@
       "madeOf": [],
       "summary": "A raised surface for a note, aside or summary."
     },
+    "BackPanel": {
+      "level": "atom",
+      "title": "Back panel",
+      "slug": "back-panel",
+      "madeOf": [],
+      "summary": "A region of the page's own plane: the dots run over it, so it is part of the sheet, not an object on it."
+    },
     "CellField": {
       "level": "atom",
       "title": "Cell field",

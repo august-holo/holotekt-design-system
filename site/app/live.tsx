@@ -3,8 +3,8 @@
 // can describe each example without rendering it.
 import type { ReactNode } from "react";
 import type { LiveId } from "@/lib/pages";
-import { AccentBar, Button, Card, CellField, Cluster, Container, Divider, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
-import { CellFieldSequence, PageOpener } from "./cell-field-sequence";
+import { AccentBar, BackPanel, Button, Card, CellField, Cluster, Container, Divider, Grid, Icon, Loader, NavLink, Pager, Section, Stack, Thumbnail, ThumbnailList, ThumbnailRow } from "../../src/components";
+import { BackPanelReveal, CellFieldSequence, PageOpener } from "./cell-field-sequence";
 import { PageHeader } from "../../src/patterns/PageHeader";
 import { Box } from "../../src/components/stories/box";
 import { SAMPLE_IMAGES, SAMPLE_ROWS } from "../../src/components/stories/samples";
@@ -45,7 +45,76 @@ const columns = [
 const fieldBox = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", padding: "var(--ht-inset-lg)", flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" };
 const frameBox = { minBlockSize: "calc(var(--ht-space-900) * 1.5)", flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }; // the frame pads itself
 
+const panelCopy = (
+  <Stack gap="sm">
+    <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Back panel</span>
+    <span className="ht-ui-body">Part of the sheet. No offset, no border, no shadow. The dots run over it.</span>
+  </Stack>
+);
+const lede = "In our world of interwoven systems, what you see is just the beginning. I go deep into the dynamics, solve with structure, and design for complexity instead of around it. I support the journey end to end: building the systems that gather evidence, modelling how control works, drawing the screens, and staying with engineering until it ships.";
+const diagram = (
+  <svg viewBox="0 0 480 220" width="100%" role="img" aria-label="Diagram: four nodes in a loop, sense, model, decide, act" style={{ display: "block" }}>
+    <rect width="480" height="220" fill="var(--ht-color-surface-panel)" />
+    <defs><marker id="ht-live-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor" /></marker></defs>
+    <g fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd="url(#ht-live-arrow)" style={{ color: "var(--ht-color-text-primary)" }}><path d="M120 60 L300 60" /><path d="M360 90 L360 150" /><path d="M300 180 L120 180" /><path d="M80 150 L80 90" /></g>
+    <g stroke="currentColor" strokeWidth="1.5" fill="none" style={{ color: "var(--ht-color-text-primary)" }}><circle cx="80" cy="60" r="28" /><circle cx="360" cy="60" r="28" /><circle cx="360" cy="180" r="28" /><circle cx="80" cy="180" r="28" /></g>
+    <g fontFamily="var(--ht-ui-small-font-family)" fontSize="13" fill="var(--ht-color-text-primary)" textAnchor="middle"><text x="80" y="64">Sense</text><text x="360" y="64">Model</text><text x="360" y="184">Decide</text><text x="80" y="184">Act</text><text x="210" y="50">evidence</text><text x="210" y="200">intervention</text></g>
+  </svg>
+);
+const photo = (
+  <svg viewBox="0 0 480 220" width="100%" role="img" aria-label="A stand-in photograph: hills under an evening sky" style={{ display: "block" }}>
+    <defs><linearGradient id="ht-live-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5b7f99" /><stop offset="1" stopColor="#d8c7a8" /></linearGradient></defs>
+    <rect width="480" height="220" fill="url(#ht-live-sky)" /><circle cx="380" cy="60" r="26" fill="#f3e3b0" /><path d="M0 170 Q120 110 240 160 T480 150 L480 220 L0 220 Z" fill="#2f3b2f" /><path d="M0 190 Q160 150 320 185 T480 180 L480 220 L0 220 Z" fill="#1e261e" />
+  </svg>
+);
+
 export const LIVE: Record<LiveId, () => ReactNode> = {
+  "back-panel-beside-card": () => (
+    <Cluster gap="lg">
+      <BackPanel padding="card" style={{ flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>{panelCopy}</BackPanel>
+      <Card style={{ flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>
+        <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Card</span>
+        <span className="ht-ui-body">An object on the sheet. It covers the dots.</span>
+      </Card>
+    </Cluster>
+  ),
+  "back-panel-tint": () => (
+    <BackPanel tone="tint" padding="card" style={{ marginInlineStart: "calc(50% - 50vw)", paddingInlineStart: "calc(50vw - 50% + var(--ht-inset-lg))", paddingBlock: "var(--ht-space-600)" }}>
+      <div style={{ maxInlineSize: "var(--ht-layout-width-reading)" }}>
+        <Stack gap="sm">
+          <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Summary</span>
+          <span className="ht-voice-human">A band that stands apart from the white panels, running off the page’s start edge. The text stays aligned to the container.</span>
+        </Stack>
+      </div>
+    </BackPanel>
+  ),
+  "back-panel-reveal": () => <BackPanelReveal />,
+  "back-panel-figures": () => (
+    <BackPanel tone="tint" padding="card">
+      <Cluster gap="lg">
+        <figure style={{ margin: 0, flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>{diagram}<figcaption className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)", marginBlockStart: "var(--ht-space-200)" }}>A diagram on its own surface/panel fill.</figcaption></figure>
+        <figure style={{ margin: 0, flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>{photo}<figcaption className="ht-ui-small" style={{ color: "var(--ht-color-text-muted)", marginBlockStart: "var(--ht-space-200)" }}>A photograph needs nothing.</figcaption></figure>
+      </Cluster>
+    </BackPanel>
+  ),
+  "back-panel-text": () => (
+    <Cluster gap="lg">
+      <BackPanel padding="card" style={{ flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>
+        <Stack gap="sm"><span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>reading/body</span><p className="ht-reading-body" style={{ margin: 0 }}>{lede}</p></Stack>
+      </BackPanel>
+      <BackPanel padding="card" style={{ flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>
+        <Stack gap="sm"><span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>ui/body</span><p className="ht-ui-body" style={{ margin: 0 }}>{lede}</p></Stack>
+      </BackPanel>
+    </Cluster>
+  ),
+  "back-panel-contexts": () => (
+    <Cluster gap="lg">
+      <BackPanel padding="card" style={{ flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}><span className="ht-ui-body">Directly on the page: the dots run over it.</span></BackPanel>
+      <div style={{ transform: "translateX(0)", flex: "1 1 calc(var(--ht-layout-width-reading) / 2.5)" }}>
+        <BackPanel padding="card"><span className="ht-ui-body">Inside transform: translateX(0): plain, by design.</span></BackPanel>
+      </div>
+    </Cluster>
+  ),
   "page-opener-band": () => <PageOpener layout="band" headingAs="p" />,
   "page-opener-frame": () => <PageOpener layout="frame" headingAs="p" />,
   "page-opener-edge": () => <PageOpener layout="edge" headingAs="p" />,

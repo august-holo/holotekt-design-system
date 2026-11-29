@@ -178,25 +178,28 @@ if (grid) {
   fs.writeFileSync(
     path.join(dist, "utilities.css"),
     `/**\n * Do not edit directly, this file was auto-generated.\n * Ready-made classes built from the tokens.\n */\n\n${LAYERS}\n\n@layer components {\n` +
-      `  /* The default page background: surface/page with dots in surface/dot at the grid's dot pitch.\n     Decoration, not elevation; surfaces are plain fills and cover the dots. */\n` +
-      `  .ht-page-grid {\n    background-color: var(--ht-color-surface-page);\n    background-image: radial-gradient(circle, var(--ht-color-surface-dot) ${r}px, transparent ${r + 0.25}px);\n` +
+      `  /* The default page background: surface/page with dots in surface/dot at the grid's dot pitch.\n     Decoration, not elevation; surfaces are plain fills and cover the dots. The dots are a layer (::before at\n     z-index -1 in the element's own stacking context) rather than the element's background, so a Back panel\n     can paint its fill beneath them. Put the class on html or on a page root. */\n` +
+      `  .ht-page-grid {\n    position: relative;\n    isolation: isolate;\n    background-color: var(--ht-color-surface-page);\n  }\n` +
+      `  .ht-page-grid::before {\n    content: "";\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    pointer-events: none;\n    background-image: radial-gradient(circle, var(--ht-color-surface-dot) ${r}px, transparent ${r + 0.25}px);\n` +
       `    background-size: var(--ht-layout-grid-dot-pitch) var(--ht-layout-grid-dot-pitch);\n    background-position: calc(var(--ht-layout-grid-dot-pitch) / 2) calc(var(--ht-layout-grid-dot-pitch) / 2);\n  }\n}\n`,
   );
 }
 
-// The grid declarations, shared by .ht-page-grid and the base's html rule.
-const gridDecls = grid
-  ? `background-color: var(--ht-color-surface-page);\n  background-image: radial-gradient(circle, var(--ht-color-surface-dot) ${DOT_DIAMETER_PX / 2}px, transparent ${DOT_DIAMETER_PX / 2 + 0.25}px);\n  background-size: var(--ht-layout-grid-dot-pitch) var(--ht-layout-grid-dot-pitch);\n  background-position: calc(var(--ht-layout-grid-dot-pitch) / 2) calc(var(--ht-layout-grid-dot-pitch) / 2);`
-  : `background-color: var(--ht-color-surface-page);`;
+// The base's html rule: the page colour on html, the dots on a layer (html::before at z-index -1), so a Back
+// panel can paint its fill beneath them. The same shape as .ht-page-grid above.
+const gridLayer = grid
+  ? `  html::before {\n    content: "";\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    pointer-events: none;\n    background-image: radial-gradient(circle, var(--ht-color-surface-dot) ${DOT_DIAMETER_PX / 2}px, transparent ${DOT_DIAMETER_PX / 2 + 0.25}px);\n    background-size: var(--ht-layout-grid-dot-pitch) var(--ht-layout-grid-dot-pitch);\n    background-position: calc(var(--ht-layout-grid-dot-pitch) / 2) calc(var(--ht-layout-grid-dot-pitch) / 2);\n  }`
+  : null;
 
 // base.css: optional page defaults in the base layer, every value a token. Opt-in; nothing in the
 // package depends on it; a consumer's own rules win without a specificity fight.
 const style = (name) => `font-family: var(--ht-${name}-font-family);\n  font-size: var(--ht-${name}-font-size);\n  font-weight: var(--ht-${name}-font-weight);\n  line-height: var(--ht-${name}-line-height);\n  letter-spacing: var(--ht-${name}-letter-spacing);\n  text-transform: var(--ht-${name}-text-transform);`;
 const has = (p) => data.byPath.has(p);
 const base = [];
-base.push(`/**\n * Do not edit directly, this file was auto-generated.\n * Optional page defaults, in the base layer: the grid on html, text on body, links, focus, selection, hr,\n * and .ht-prose for ordinary article markup. Nothing else in the package depends on this file, and any\n * rule a site writes outside a layer overrides it.\n */\n\n${LAYERS}\n\n@layer base {`);
+base.push(`/**\n * Do not edit directly, this file was auto-generated.\n * Optional page defaults, in the base layer: the page colour on html and the dots on its ::before layer, text on body, links, focus, selection, hr,\n * and .ht-prose for ordinary article markup. Nothing else in the package depends on this file, and any\n * rule a site writes outside a layer overrides it.\n */\n\n${LAYERS}\n\n@layer base {`);
 base.push(`  :root {\n    color-scheme: light dark;\n  }`);
-base.push(`  html {\n    ${gridDecls.replace(/\n  /g, "\n    ")}\n    min-height: 100%;\n  }`);
+base.push(`  html {\n    position: relative;\n    isolation: isolate;\n    background-color: var(--ht-color-surface-page);\n    min-height: 100%;\n  }`);
+if (gridLayer) base.push(gridLayer);
 if (has("ui.body")) base.push(`  body {\n    margin: 0;\n    color: var(--ht-color-text-primary);\n    ${style("ui-body").replace(/\n  /g, "\n    ")}\n  }`);
 if (has("color.text.link")) base.push(`  a {\n    color: var(--ht-color-text-link);\n    text-decoration: underline;\n  }\n  a:hover {\n    color: var(--ht-color-text-link-hover, var(--ht-color-text-link));\n  }`);
 if (has("color.border.focus")) base.push(`  :focus-visible {\n    outline: var(--ht-border-width-thick) solid var(--ht-color-border-focus);\n    outline-offset: var(--ht-space-50);\n  }`);

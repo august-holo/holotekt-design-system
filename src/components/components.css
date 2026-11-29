@@ -444,6 +444,34 @@
     box-shadow: var(--ht-decoration-card-offset) var(--ht-decoration-card-offset) 0 0 var(--ht-color-accent-default);
   }
 
+  /* --- Back panel ------------------------------------------------------------------------------ */
+  /* A region of the page's own plane. The page's background layer (the dots, drawn by base.css on html::before
+     or by .ht-page-grid) sits at z-index -1 in the page's stacking context; the panel paints only its fill one
+     step below it, at -2, and leaves its content alone. So the dots run over the fill and there is one set of
+     dots, which cannot misalign. Inside any ancestor that forms a stacking context (a transform, opacity below
+     one, a z-index, isolation, will-change, contain: paint, a running or filled animation of those) the fill
+     paints above the page's layer and the panel is plain: nothing misaligns. Without the base or the utility
+     the panel is a plain filled block. */
+  .ht-back-panel {
+    position: relative;
+    box-sizing: border-box;
+    display: block;
+  }
+  .ht-back-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--ht-color-surface-panel);
+    pointer-events: none;
+  }
+  .ht-back-panel[data-tone="tint"]::before {
+    background: var(--ht-color-surface-panel-tint);
+  }
+  .ht-back-panel[data-padding="card"] {
+    padding: var(--ht-inset-lg);
+  }
+
   /* --- Thumbnail ------------------------------------------------------------------------------- */
   .ht-thumbnail {
     --_ht-hover-duration: 150ms; /* the portfolio's timing; the one place it is written */
