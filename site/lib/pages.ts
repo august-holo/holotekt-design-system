@@ -54,7 +54,7 @@ export type Block =
   | { kind: "strip"; example: LiveId; label: string; wide?: boolean }
   | { kind: "md"; markdown: string };
 
-export const LIVE_IDS = ["cell-field-band", "top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-pattern", "page-opener-in-page", "page-opener-phone", "page-header-in-page", "content-arriving-in-page", "card-layout-in-page", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
+export const LIVE_IDS = ["back-panel-nested", "cell-field-band", "top-bar-default", "top-bar-three-links", "top-bar-no-mark", "footer-bar-default", "footer-bar-link", "back-panel-beside-card", "back-panel-tint", "back-panel-reveal", "back-panel-figures", "back-panel-text", "back-panel-contexts", "page-opener-pattern", "page-opener-in-page", "page-opener-phone", "page-header-in-page", "content-arriving-in-page", "card-layout-in-page", "page-header-rule", "page-header-title", "cell-field-edges", "cell-field-colours", "cell-field-frame-padding", "cell-field-states", "cell-field-frame", "cell-field-sequence", "cell-field-texture", "loader", "icon-arrows", "icon-beside-label", "nav-link-states", "nav-link-arrows", "pager-both", "pager-sides", "card-layouts", "layout-container", "layout-stack", "layout-cluster", "layout-grid", "layout-section", "accent-bar", "accent-bar-heading", "button-states", "button-link", "card-offset-on", "card-offset-off", "thumbnail-list", "thumbnail-list-hover", "alignment-guide", "thumbnail-states", "thumbnail-row", "thumbnail-row-hover", "thumbnail-row-focus", "divider-hairline", "divider-strong"] as const;
 export type LiveId = (typeof LIVE_IDS)[number];
 
 export interface Page {
@@ -637,6 +637,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     when: [
       { when: "A region of the page that should read as part of the sheet", use: [ref("BackPanel")] },
       { when: "A band that should stand apart from the white panels, such as a summary", use: [ref("BackPanel"), { text: ", tone tint" }] },
+      { when: "A note in a person's own words, inside a panel or on the page", use: [ref("BackPanel"), { text: ", tone note" }] },
       { when: "An object placed on the page, or anything that overlaps", use: [ref("Card")] },
       { when: "A figure or a nested surface", use: [ref("Card"), { text: ", not this" }] },
     ],
@@ -648,10 +649,13 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
       "A diagram with text labels gets its own solid fill, surface/panel, so the dots do not run under its labels and lines. Photographs need nothing: an opaque image covers the dots.",
       "The fill is surface/panel (default) or surface/panel-tint. surface/panel has the same value as surface/raised today, but a Back panel is set back, not raised, so it has its own role; whether a set-back surface should share the raised tone is an open question for the elevation page.",
       "It needs the page's background layer: base.css or the .ht-page-grid utility on html or a page root. Without either, a Back panel is a plain filled block and nothing breaks.",
-      "Two tones only. The tint is decoration, deliberately close to but not the working status blue; it never means status.",
+      "Three tones, three jobs: default for the work, tint for a summary, note for a person's note. The set stops at three. The tint is deliberately close to but not the working status blue, the note paler than the caution yellow; neither means status.",
+      "A Back panel may sit inside another Back panel (a note inside a step). Both fills stay below the dots: in the page's stacking context the inner fill paints after the outer, and the dots above both.",
+      "In dark mode the note colour (straw/900) is close to the dark panel in lightness, 1.17:1 against it, and relies on hue to separate: it is more saturated on purpose. Link text on it is 4.62:1.",
     ],
     examples: [
       { kind: "live", example: "back-panel-beside-card", label: "A Back panel with the Card's padding beside a Card: the panel is part of the sheet, the card an object on it", code: `<BackPanel padding="card">\n  <span className="ht-ui-label">Back panel</span>\n  <span className="ht-ui-body">Part of the sheet. The dots run over it.</span>\n</BackPanel>\n<Card>…</Card>` },
+      { kind: "live", example: "back-panel-nested", label: "The note tone, nested in a default panel: the step's work on the panel, the person's note on a note panel inside it, one set of dots over both", code: `<BackPanel padding="card">\n  …\n  <BackPanel tone="note" padding="card">\n    <span className="ht-voice-human">…</span>\n  </BackPanel>\n</BackPanel>` },
       { kind: "live", example: "back-panel-tint", label: "The tint tone, for a band that stands apart from the white panels, here running off the page's start edge", code: `<BackPanel tone="tint" padding="card" style={{ marginInlineStart: "calc(50% - 50vw)", paddingInlineStart: "calc(50vw - 50% + var(--ht-inset-lg))" }}>…</BackPanel>` },
     ],
     extra: [

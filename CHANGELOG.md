@@ -7,6 +7,14 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+### Added
+- `BackPanel` `tone="note"`: surface/panel-note, a soft yellow for a note in a person's own words. New role
+  `surface/panel-note` (new primitives `straw/100` #FBF2C6 and `straw/900` #443800, paler than the caution
+  yellow on purpose; the dark one separates from the dark panel by hue, 1.17:1 in lightness), with
+  text/primary, secondary, muted and link paired on it in both themes (link text 4.62:1 in dark). Three
+  tones, three jobs, and the set stops at three. A Back panel may nest inside another; the fixture proves
+  the dots run over both.
+
 ## [0.21.0] - 2026-11-28
 
 ### Added

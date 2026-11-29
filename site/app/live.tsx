@@ -97,6 +97,17 @@ export const LIVE: Record<LiveId, () => ReactNode> = {
       </Card>
     </Cluster>
   ),
+  "back-panel-nested": () => (
+    <BackPanel padding="card" style={{ maxInlineSize: "var(--ht-layout-width-reading)" }}>
+      <Stack gap="md">
+        <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Step 2 · Model</span>
+        <span className="ht-ui-body">The work of the step sits on the default panel: what was built, and what it showed.</span>
+        <BackPanel tone="note" padding="card">
+          <span className="ht-voice-human">And the person’s note sits on a note panel inside it, in their own words.</span>
+        </BackPanel>
+      </Stack>
+    </BackPanel>
+  ),
   "back-panel-tint": () => (
     <BackPanel tone="tint" padding="card" style={{ marginInlineStart: "calc(50% - 50vw)", paddingInlineStart: "calc(50vw - 50% + var(--ht-inset-lg))", paddingBlock: "var(--ht-space-600)" }}>
       <div style={{ maxInlineSize: "var(--ht-layout-width-reading)" }}>

@@ -584,6 +584,9 @@
   .ht-back-panel[data-tone="tint"]::before {
     background: var(--ht-color-surface-panel-tint);
   }
+  .ht-back-panel[data-tone="note"]::before {
+    background: var(--ht-color-surface-panel-note);
+  }
   .ht-back-panel[data-padding="card"] {
     padding: var(--ht-inset-lg);
   }

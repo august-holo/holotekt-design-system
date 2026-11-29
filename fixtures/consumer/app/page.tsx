@@ -25,6 +25,12 @@ export default function Page() {
           <BackPanel padding="card" tone="tint" className="fixture-panel-tint" style={{ marginInlineStart: "13px" }}>
             <span>A tinted back panel, 13px off the grid.</span>
           </BackPanel>
+          <BackPanel padding="card" className="fixture-panel-outer">
+            <span>A step panel…</span>
+            <BackPanel tone="note" padding="card" className="fixture-panel-note" style={{ marginBlockStart: "16px" }}>
+              <span>…with a note panel nested inside it.</span>
+            </BackPanel>
+          </BackPanel>
           <div style={{ transform: "translateX(0)" }}>
             <BackPanel padding="card" className="fixture-panel-transformed">
               <span>Inside a transformed ancestor: plain, by design.</span>

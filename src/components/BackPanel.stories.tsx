@@ -28,6 +28,20 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 /** The tint tone, surface/panel-tint: a band that stands apart from the white panels. */
 export const Tint: Story = { args: { tone: "tint" } };
+/** The note tone, surface/panel-note: a soft yellow for a note in a person's own words. */
+export const Note: Story = { args: { tone: "note", children: <span className="ht-voice-human">A note in a person’s own words sits here.</span> } };
+/** A note panel nested in a default panel: both fills stay below the dots. */
+export const Nested: Story = {
+  render: () => (
+    <BackPanel padding="card" style={{ maxWidth: "var(--ht-layout-width-reading)" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--ht-gap-md)" }}>
+        <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>Step 2 · Model</span>
+        <span className="ht-ui-body">The work of the step sits on the default panel.</span>
+        <BackPanel tone="note" padding="card"><span className="ht-voice-human">And the person’s note sits on a note panel inside it.</span></BackPanel>
+      </div>
+    </BackPanel>
+  ),
+};
 /** No padding: the panel is exactly its content's box. */
 export const NoPadding: Story = { args: { padding: "none" } };
 /** Beside a Card: the panel is part of the sheet, the card an object on it. */
