@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-11-28
+
 ### Added
 - Colour role `surface/cell-moss`, light `green/500` and dark `green/600`: a decorative green for cells, so
   a product whose fields should be green does not borrow `status/done/fill`. Exempt from the contrast
