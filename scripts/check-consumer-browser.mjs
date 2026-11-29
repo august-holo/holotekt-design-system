@@ -254,20 +254,22 @@ if (rgb(fieldInfo.stillFill) !== rgb(fieldInfo.cellQuiet)) problems.push(`the qu
   const cellPx = 8;
   for (const [sel, anchored] of [[".fixture-field-short", false], [".fixture-field-rule", true]]) {
     await page.$eval(sel, (el) => el.scrollIntoView({ block: "center" })); await page.waitForTimeout(150);
-    const r = await page.$eval(`${sel} .ht-cell-field__layer`, (el) => { const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height }; });
+    // the layer's rect, rounded to whole pixels: the anchored layer is centred by auto margins, so its edges can sit on a half pixel
+    const r = await page.$eval(`${sel} .ht-cell-field__layer`, (el) => { const b = el.getBoundingClientRect(); return { left: Math.round(b.left), top: Math.round(b.top), right: Math.round(b.right), bottom: Math.round(b.bottom), width: Math.round(b.width), height: Math.round(b.height) }; });
     const img = PNG.sync.read(await page.screenshot({ type: "png" }));
     const cell = fieldInfo.cell.match(/\d+/g).map(Number);
-    const area = Math.round(r.width) * Math.round(r.height);
-    const filled = count(img, r, cell, 12) / area;
+    // density over the first whole tile (256px): the slice itself, whatever the band's width
+    const tile = { left: r.left, top: r.top, right: r.left + 256, bottom: r.bottom };
+    const filled = count(img, tile, cell, 12) / (256 * r.height);
     if (anchored) {
       if (Math.round(r.width) !== 296 || Math.round(r.height) !== 32) problems.push(`the anchored band's layer is ${r.width}x${r.height}, expected whole cells 296x32 for a 301px box`);
       const y0 = r.top + (r.height - 2 * cellPx) / 2;
       const block = (x0) => count(img, { left: x0, top: y0, right: x0 + 2 * cellPx, bottom: y0 + 2 * cellPx }, cell, 12);
       const start = block(r.left), end = block(r.right - 2 * cellPx);
       if (start < 250 || end < 250) problems.push(`the anchored band's end blocks are not whole 2 by 2 blocks flush with its ends (${start} and ${end} of 256 pixels)`);
-      const beyond = count(img, { left: r.right, top: r.top, right: r.right + 4, bottom: r.bottom }, cell, 12);
+      const beyond = count(img, { left: r.right + 1, top: r.top, right: r.right + 5, bottom: r.bottom }, cell, 12);
       if (beyond > 0) problems.push("cells paint beyond the anchored band's whole-cell layer");
-    } else if (filled < 0.15 || filled > 0.2) problems.push(`a 4-cell still band is ${(filled * 100).toFixed(1)}% filled; expected 15 to 20 percent`);
+    } else if (filled < 0.15 || filled > 0.2) problems.push(`a 4-cell still band is ${(filled * 100).toFixed(1)}% filled over a tile; expected 15 to 20 percent`);
   }
 }
 // the two tones paint their roles, in both themes
