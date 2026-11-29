@@ -26,6 +26,10 @@ export const PAGE_OPENER_CSS = `.page-opener {
   margin-inline-end: calc(var(--ht-space-200) * 26); /* 26 cells short of the container's end */
 }
 .page-opener__flow {
+  /* The panel is a positioned element in the same grid cell, so without this it would paint over the
+     text and swallow clicks on the links. Positioned, no z-index: no stacking context, so a Back panel
+     inside still paints beneath the page's dots. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ht-space-700); /* band to text */

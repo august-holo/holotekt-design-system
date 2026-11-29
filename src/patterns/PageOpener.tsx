@@ -22,7 +22,7 @@ export function PageOpener({ headingAs: Heading = "h1", phone = false, label = P
       <style>{PAGE_OPENER_CSS}</style>
       <BackPanel className="page-opener__panel" />
       <div className="page-opener__flow">
-        <CellField className="page-opener__band" active />
+        <CellField className="page-opener__band" active anchored />
         <div className="page-opener__text">
           <Stack gap="lg">
             <span className="ht-ui-label" style={{ color: "var(--ht-color-text-muted)" }}>{label}</span>
@@ -31,7 +31,7 @@ export function PageOpener({ headingAs: Heading = "h1", phone = false, label = P
             {children}
           </Stack>
         </div>
-        <CellField className="page-opener__band" active />
+        <CellField className="page-opener__band" active anchored />
       </div>
     </div>
   );

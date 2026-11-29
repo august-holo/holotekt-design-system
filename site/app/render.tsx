@@ -279,17 +279,6 @@ function BlockView({ block }: { block: Block }) {
           </figcaption>
         </figure>
       );
-    case "facts":
-      return (
-        <BackPanel tone="tint" className={styles.facts}>
-          {block.items.map((f) => (
-            <div key={f.label} className={styles.fact}>
-              <span className={`ht-ui-label ${styles.muted}`}>{f.label}</span>
-              <span className={`ht-ui-body ${styles.secondary}`}>{f.parts ? <Parts parts={f.parts} /> : f.text}</span>
-            </div>
-          ))}
-        </BackPanel>
-      );
     case "note":
       return (
         <BackPanel tone="note" className={styles.note}>
@@ -344,9 +333,9 @@ function BlockView({ block }: { block: Block }) {
 }
 
 export function Render({ page }: { page: Page }) {
-  // Blocks are grouped into sections at each h2. Above them sits the lead area: the Page header pattern,
-  // the lede and the facts band, space/600 apart. The decision note sits between the lead and the
-  // sections, so the article's own gap (space/700) spaces it from both; sections stay a section gap apart.
+  // Blocks are grouped into sections at each h2. Above them sits the lead area: the Page header pattern
+  // and the lede, space/600 apart. The decision note sits between the lead and the sections, so the
+  // article's own gap (space/700) spaces it from both; sections stay a section gap apart.
   const lead: Block[] = [];
   const sections: { heading: Extract<Block, { kind: "h2" }>; blocks: Block[] }[] = [];
   for (const b of page.blocks) {

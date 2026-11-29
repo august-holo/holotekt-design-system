@@ -13,6 +13,11 @@ and edited by hand; everything else is written by hand.
 - An anchored Cell field keeps its box's full width, where it used to round down to whole cells and centre
   itself. A band now lines up exactly with whatever sits above it (the Top bar's lines, a hairline); the
   cells keep their grid from the start edge, and the part-cell at the end falls under the end block.
+- The Page opener's bands are anchored, so they reach the container's edges and line up with the Top bar's
+  line above, and its text column is positioned over the panel: the empty panel used to paint on top and
+  swallow clicks on the links under it.
+- The facts band is gone from the inner pages: they run header, lede, then straight into the first section.
+  Pattern pages keep "Parts it uses" as a section, where the band had taken it.
 - **The cell fields in both page patterns now keep running.** The Page opener's two bands no longer settle
   after a second, so the pattern needs no state, no timing and no client component: its snippet is the
   components and the CSS. The Page header's rule moves too, where it used to be still. With reduced motion
@@ -33,9 +38,9 @@ and edited by hand; everything else is written by hand.
   Top bar carries the brand, the four section links and the theme toggle in its `end` slot, and the Footer
   bar carries the name with the version and the source link. The version chip has left the bar. The home
   page opens with the Page opener (label, heading, three links, no intro yet) and adds "What's inside";
-  every other page opens with the Page header pattern, its intro sentence as a lede, and, where the page
-  states facts, a tinted Back panel of three columns. A note-toned Back panel is wired in for the decision
-  notes and renders nothing until there are notes to put in it. The colour page shows each role's colour
+  every other page opens with the Page header pattern and its intro sentence as a lede, then runs straight
+  into its first section. A note-toned Back panel is wired in for the decision notes and renders nothing
+  until there are notes to put in it. The colour page shows each role's colour
   before the role names and gains the row for setting a region into the page.
 - The brand mark in the site's Top bar is the site's own 16px accent square. The system ships no mark.
 - At phone width the site shows a bar with no links: its brand and four links need about twice the room a
