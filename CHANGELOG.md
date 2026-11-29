@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-11-28
+
 ### Added
 - `BackPanel` `tone="note"`: surface/panel-note, a soft yellow for a note in a person's own words. New role
   `surface/panel-note` (new primitives `straw/100` #FBF2C6 and `straw/900` #443800, paler than the caution
