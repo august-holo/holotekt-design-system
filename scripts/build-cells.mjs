@@ -120,13 +120,21 @@ for (let f = 0; f < F; f++) { row0[slot(f)] = field.frames[f]; row1[slot(f)] = f
 // Short fields (under 8 cells tall) show a slice of the tile that reads as a band: the 8-row window, in one
 // frame, whose density and whose top four rows' density are both closest to 17.5% (the sketch's 15 to 20
 // percent). The CSS offsets the mask to that row and starts the paused loop on that frame (B-083).
-const SHORT = { rows: 8, target: 0.175 };
-const rowDensity = (fr, r, h) => { let n = 0; for (let y = r; y < r + h; y++) for (let x = 0; x < FIELD.tile; x++) if (fr[y * FIELD.tile + x]) n++; return n / (h * FIELD.tile); };
+// A band's width rarely holds whole tiles, so the slice must also be even across its columns: every prefix of
+// 8 to 32 columns (what a narrower band or a partial tile shows) should stay near the target too. The score
+// keeps the eight-row and four-row densities inside the 15 to 20 percent band first, then every four-row
+// prefix within a wider 13 to 22 percent, then closeness to the target.
+const SHORT = { rows: 8, target: 0.175, low: 0.15, high: 0.2, prefixLow: 0.13, prefixHigh: 0.22 };
+const rowDensity = (fr, r, h, cols = FIELD.tile) => { let n = 0; for (let y = r; y < r + h; y++) for (let x = 0; x < cols; x++) if (fr[y * FIELD.tile + x]) n++; return n / (h * cols); };
+const prefixRange = (fr, r, h) => { let lo = 1, hi = 0; for (let L = 8; L <= FIELD.tile; L++) { const d = rowDensity(fr, r, h, L); lo = Math.min(lo, d); hi = Math.max(hi, d); } return [lo, hi]; };
 let shortBest = null;
 for (let f = 0; f < F; f++) for (let r = 0; r + SHORT.rows <= FIELD.tile; r++) {
-  const d8 = rowDensity(field.frames[f], r, SHORT.rows), d4 = rowDensity(field.frames[f], r, 4);
-  const score = Math.abs(d8 - SHORT.target) + Math.abs(d4 - SHORT.target);
-  if (!shortBest || score < shortBest.score) shortBest = { frame: f, row: r, d8, d4, score };
+  const fr = field.frames[f];
+  const d8 = rowDensity(fr, r, SHORT.rows), d4 = rowDensity(fr, r, 4), p4 = prefixRange(fr, r, 4), p8 = prefixRange(fr, r, SHORT.rows);
+  const outside = (v) => Math.max(0, SHORT.low - v, v - SHORT.high);
+  const prefixOutside = ([lo, hi]) => Math.max(0, SHORT.prefixLow - lo, hi - SHORT.prefixHigh);
+  const score = 5 * (outside(d8) + outside(d4)) + 3 * prefixOutside(p4) + Math.abs(d8 - SHORT.target) + Math.abs(d4 - SHORT.target);
+  if (!shortBest || score < shortBest.score) shortBest = { frame: f, row: r, d8, d4, p4, p8, score };
 }
 // While a short field runs, the same rows pass through every frame: the range they cover.
 const shortRange = { d4: [Infinity, 0], d8: [Infinity, 0] };
@@ -212,6 +220,7 @@ ${gliderLoop.css}
 fs.writeFileSync(path.join(dist, "cells.css"), css);
 
 const counts = (w) => `${w.min}..${w.max} live cells (mean ${w.mean}, spread ${(w.flat * 100).toFixed(0)}% of mean${w.change ? `, ${w.change} cells change a step` : ""}), seed ${w.seed}, from generation ${w.start}`;
-console.log(`✓ short fields: frame ${shortBest.frame}, rows ${shortBest.row}..${shortBest.row + SHORT.rows - 1} (${(shortBest.d8 * 100).toFixed(1)}% over eight rows, ${(shortBest.d4 * 100).toFixed(1)}% over the top four; running, ${(shortRange.d8[0] * 100).toFixed(0)}..${(shortRange.d8[1] * 100).toFixed(0)}% and ${(shortRange.d4[0] * 100).toFixed(0)}..${(shortRange.d4[1] * 100).toFixed(0)}%)`);
+const pct = (v) => `${(v * 100).toFixed(1)}%`;
+console.log(`✓ short fields: frame ${shortBest.frame}, rows ${shortBest.row}..${shortBest.row + SHORT.rows - 1} (${pct(shortBest.d8)} over eight rows, ${pct(shortBest.d4)} over the top four; any prefix of 8 to 32 columns ${pct(shortBest.p4[0])}..${pct(shortBest.p4[1])} over four rows, ${pct(shortBest.p8[0])}..${pct(shortBest.p8[1])} over eight; running, ${pct(shortRange.d8[0])}..${pct(shortRange.d8[1])} and ${pct(shortRange.d4[0])}..${pct(shortRange.d4[1])})`);
 console.log(`✓ built dist/cells/: field.png ${files.field.length} B (${FIELD.tile}x${FIELD.tile} cells, ${F} frames in two interleaved rows, ${counts(field)}; cells at most three steps old ${Math.min(...youngCounts)}..${Math.max(...youngCounts)}, one step old ${Math.min(...oneStepCounts)}..${Math.max(...oneStepCounts)}, no reseeding needed), glider.png ${files.glider.length} B; ${total} B in all; loop ${n} steps at ${STEPS_PER_SECOND}/s; dist/cells.css`);
-fs.writeFileSync(path.join(out, "report.json"), JSON.stringify({ short: { frame: shortBest.frame, row: shortBest.row, rows: SHORT.rows, density8: shortBest.d8, density4: shortBest.d4, running8: shortRange.d8, running4: shortRange.d4 }, steps_per_second: STEPS_PER_SECOND, loop_steps: n, shift: SHIFT, row_offset: ROW_OFFSET, field: { tile: FIELD.tile, cell: FIELD.cell, frames: F, bytes: files.field.length, counts: field.counts, change_per_step: field.change, seed: field.seed, start: field.start }, young: { counts: youngCounts, max_age: DIE_YOUNG_AGE, reseeded: false, floor: FLOOR }, one_step: { counts: oneStepCounts }, glider: { bytes: files.glider.length }, total }, null, 2));
+fs.writeFileSync(path.join(out, "report.json"), JSON.stringify({ short: { frame: shortBest.frame, row: shortBest.row, rows: SHORT.rows, density8: shortBest.d8, density4: shortBest.d4, prefix4: shortBest.p4, prefix8: shortBest.p8, running8: shortRange.d8, running4: shortRange.d4 }, steps_per_second: STEPS_PER_SECOND, loop_steps: n, shift: SHIFT, row_offset: ROW_OFFSET, field: { tile: FIELD.tile, cell: FIELD.cell, frames: F, bytes: files.field.length, counts: field.counts, change_per_step: field.change, seed: field.seed, start: field.start }, young: { counts: youngCounts, max_age: DIE_YOUNG_AGE, reseeded: false, floor: FLOOR }, one_step: { counts: oneStepCounts }, glider: { bytes: files.glider.length }, total }, null, 2));

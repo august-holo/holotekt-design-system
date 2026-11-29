@@ -247,9 +247,9 @@ if (!has(framePx, fieldInfo.cell)) problems.push("the frame variant paints no pi
 { const { img } = framePx; let wrong = 0; for (let y = 43; y < 85; y++) for (let x = 43; x < 213; x++) { const i = (y * img.width + x) * 4; if (`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}` !== rgb(fieldInfo.pageBg)) wrong++; } if (wrong) problems.push(`the frame's centre has ${wrong} painted pixels; expected none`); }
 if (!has(loaderPx, fieldInfo.accent)) problems.push(`the Loader paints no pixel in accent/default (${fieldInfo.accent}); top colours ${loaderPx.colours.slice(0, 3).map(([k, n]) => `${k}×${n}`).join(" ")}`);
 if (rgb(fieldInfo.stillFill) !== rgb(fieldInfo.cellQuiet)) problems.push(`the quiet field's fill is ${fieldInfo.stillFill}, expected surface/cell-quiet ${fieldInfo.cellQuiet}`);
-// Short fields: a 4-cell still band shows the dense slice (15 to 20 percent of its layer in the cell colour), and an
-// anchored band paints a whole 2 by 2 block flush with each end of its whole-cell layer at a width that is not a
-// multiple of 8, centred on its height.
+// Short fields: a 4-cell still band two tiles wide shows the dense slice (15 to 20 percent of its layer in the cell
+// colour; a width that cuts a tile varies with what the partial tile shows), and an anchored band paints a whole 2 by 2
+// block flush with each end of its whole-cell layer at a width that is not a multiple of 8, centred on its height.
 {
   const cellPx = 8;
   for (const [sel, anchored] of [[".fixture-field-short", false], [".fixture-field-rule", true]]) {
