@@ -7,6 +7,8 @@ and edited by hand; everything else is written by hand.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-11-28
+
 ### Added
 - `TopBar`, a molecule made of Nav link and Divider: the bar at the top of every page. Brand (ui/label,
   optional mark slot, links home) at the start, Nav links at the end, between two strong dividers gap/md
