@@ -786,7 +786,7 @@ const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
     ],
     examples: [
       { kind: "live", example: "top-bar-default", label: "The default: mark, name, one link", code: `<TopBar brand="Augustine von Trapp" mark={<Mark />} links={[{ href: "/contact", label: "Contact" }]} linkComponent={Link} />` },
-      { kind: "live", example: "top-bar-three-links", label: "Three links, one current", code: `<TopBar brand="Augustine von Trapp" mark={<Mark />} links={[{ href: "/work", label: "Work", current: true }, { href: "/writing", label: "Writing" }, { href: "/contact", label: "Contact" }]} linkComponent={Link} />` },
+      { kind: "live", example: "top-bar-three-links", label: "Three links, one current. At phone width this name and three links do not fit on the row, and the last link falls off the end: that is the sign there are too many", code: `<TopBar brand="Augustine von Trapp" mark={<Mark />} links={[{ href: "/work", label: "Work", current: true }, { href: "/writing", label: "Writing" }, { href: "/contact", label: "Contact" }]} linkComponent={Link} />` },
       { kind: "live", example: "top-bar-no-mark", label: "No mark", code: `<TopBar brand="Augustine von Trapp" links={[{ href: "/contact", label: "Contact" }]} />` },
     ],
   },

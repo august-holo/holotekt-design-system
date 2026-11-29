@@ -73,7 +73,11 @@ const mark = <span style={{ display: "block", inlineSize: "100%", blockSize: "10
 
 export const LIVE: Record<LiveId, () => ReactNode> = {
   "top-bar-default": () => <TopBar brand="Augustine von Trapp" brandHref="#" mark={mark} links={[{ href: "#contact", label: "Contact" }]} />,
-  "top-bar-three-links": () => <TopBar brand="Augustine von Trapp" brandHref="#" mark={mark} links={[{ href: "#work", label: "Work", current: true }, { href: "#writing", label: "Writing" }, { href: "#contact", label: "Contact" }]} />,
+  "top-bar-three-links": () => (
+    <div style={{ overflowX: "clip" }}>
+      <TopBar brand="Augustine von Trapp" brandHref="#" mark={mark} links={[{ href: "#work", label: "Work", current: true }, { href: "#writing", label: "Writing" }, { href: "#contact", label: "Contact" }]} />
+    </div>
+  ),
   "top-bar-no-mark": () => <TopBar brand="Augustine von Trapp" brandHref="#" links={[{ href: "#contact", label: "Contact" }]} />,
   "footer-bar-default": () => <FooterBar name="augustinevontrapp.com">Writing at creatingwithsystems.com</FooterBar>,
   "footer-bar-link": () => <FooterBar name="augustinevontrapp.com">Writing at <a href="#writing">creatingwithsystems.com</a></FooterBar>,
